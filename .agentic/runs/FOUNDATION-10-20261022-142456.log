@@ -1,0 +1,18 @@
+# verify FOUNDATION-10 @ 2026-10-22T14:24:56
+# tiers: v0, v1, v2
+# changes: .agentic/quota.log, .agentic/sessions/worker.md, README.md, tests/test_app_smoke.py, .agentic/runs/FOUNDATION-10-20261022-140537.log, .agentic/tasks/FOUNDATION-10/CONTEXT.md, .agentic/tasks/FOUNDATION-10/EVIDENCE.md, .agentic/tasks/FOUNDATION-10/LOG.md, .agentic/tasks/FOUNDATION-10/SPEC.md, .agentic/tasks/FOUNDATION-10/TASK.yaml, .agentic/tasks/FOUNDATION-10/transitions.jsonl
+
+
+===== v0 (format / lint) exit=0 =====
+$ python -m ruff check . && python -m ruff format --check .
+All checks passed!
+63 files already formatted
+
+===== v1 (build / typecheck) exit=0 =====
+$ python -m mypy src
+Success: no issues found in 4 source files
+
+===== v2 (unit tests) exit=0 =====
+$ python -m pytest -q
+....................................                                     [100%]
+36 passed in 2.05s

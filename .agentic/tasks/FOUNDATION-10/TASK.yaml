@@ -1,0 +1,76 @@
+id: FOUNDATION-10
+kind: task
+title: README and the app icon inside the package (window + taskbar)
+domain: foundation
+status: done
+type: trivial
+stack: desktop-python
+schema_version: 2
+files:
+  - README.md
+  - projectboard.png
+  - src/projectboard/projectboard.ico
+  - src/projectboard/app.py
+  - pyproject.toml
+  - tests/test_app_smoke.py
+candidates: []
+contract_files: []
+architecture_change: false
+cross_domain: false
+api_change: false
+confidence: 0.95
+related_task: null
+attempt_count: 0
+verify_cycles: 2
+tier: T1
+model: null
+escalation_history: []
+created: "2026-10-22T13:48:31"
+updated: "2026-10-22T18:01:45"
+quota_cost: 0
+spec_hash: 72c5d6b86384b0f1
+artifact: user_visible
+artifact_files:
+  README.md: docs
+  projectboard.png: unknown
+  src/projectboard/projectboard.ico: infra
+  src/projectboard/app.py: infra
+  pyproject.toml: infra
+  tests/test_app_smoke.py: test
+artifact_source: "files:"
+gates:
+  spec_approval: human
+  post_build: human
+  v4: human
+  close: human
+gate_reason: "artifact=user_visible: only a human can see the rendered result (raised by SPEC: Artifact: user-visible)"
+gate_origin: approval
+gates_frozen_at: "2026-10-22T13:49:03"
+spec_hash_at_approval: 72c5d6b86384b0f1
+approved_at: "2026-10-22T13:49:03"
+previous_status: in_review
+last_run:
+  path: .agentic/runs/FOUNDATION-10-20261022-142456.log
+  result: green
+  full: true
+  tiers:
+    v0: PASS
+    v1: PASS
+    v2: PASS
+  at: "2026-10-22T14:24:59"
+verifier_verdict:
+  verdict: pass
+  blockers: 0
+  major: 0
+  minor: 2
+  criteria_met: 7
+  criteria_total: 7
+  run: .agentic/runs/FOUNDATION-10-20261022-142456.log
+  at: "2026-10-22T18:01:45"
+  note: "Review round 1's major (README claimed a --root fallback the code does not have) corrected and re-verified: .agentic/runs/FOUNDATION-10-20261022-142456.log. The two minors (README named only aiw show; the missing-icon test left the app icon null) are fixed. Icon is byte-identical to the repo-root copy and set as package data."
+human_acceptance:
+  at: "2026-10-22T18:01:45"
+  note: looks good
+  evidence: ""
+  by: human (chat)
+closed_by: worker (aiw done)
