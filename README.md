@@ -4,7 +4,8 @@ A local, read-only desktop board over the Agentic Workflow Kit state of the proj
 
 ![The board, terminal skin, one task selected](projectboard.png)
 
-It reads each project's `.agentic/` ledger through the kit's `aiw show --json` and shows:
+It reads each project's `.agentic/` ledger through the kit's JSON: `aiw list --all --json` for the board,
+`aiw show <ID> --json` for the selected task's detail. Then it shows:
 
 - every project's tasks grouped by status, with what each one is waiting on;
 - an inbox of everything waiting on **you** — the human gate, across all projects;
@@ -42,8 +43,11 @@ python -m pip install -e .
 python -m projectboard --root C:\Users\PC\Documents\ARCA9_Projects
 ```
 
-`--root` is the folder whose sub-folders are the projects to read. Without it the board falls back to its
-configured default, and shows what it could not read.
+`--root` is the folder whose immediate children are the projects to read. It is never hardcoded: pass
+`--root`, or set `PROJECTBOARD_ROOT`. With neither, the board exits with `--root (or PROJECTBOARD_ROOT) is
+required`; with a root it cannot read at all, it prints the reason and exits non-zero instead of opening an
+empty window. A single unreadable *project* under a good root is different: that becomes a warning row and
+the rest still render.
 
 The window and taskbar carry `projectboard.ico`; it ships inside the package
 (`src/projectboard/projectboard.ico`) so an installed copy still has its mark. The same file also sits at the

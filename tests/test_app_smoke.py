@@ -511,6 +511,10 @@ def test_a_missing_icon_does_not_stop_the_board(
     assert window.windowIcon().isNull()
     window.close()
 
+    # Undo the patch before restoring, or the restore would re-apply the null icon app-wide.
+    monkeypatch.undo()
+    QGuiApplication.setWindowIcon(app_module.app_icon())
+
 
 def test_reselecting_a_task_uses_the_memo_and_refresh_invalidates_it(
     app: QApplication, board: FakeBoard
