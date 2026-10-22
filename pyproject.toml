@@ -21,6 +21,10 @@ package-dir = { "" = "src" }
 [tool.setuptools.packages.find]
 where = ["src"]
 
+# The window icon travels with the package, so an installed board still has its mark.
+[tool.setuptools.package-data]
+projectboard = ["projectboard.ico"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"

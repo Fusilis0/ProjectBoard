@@ -17,6 +17,7 @@ import pytest  # noqa: E402
 from PySide6.QtGui import QGuiApplication  # noqa: E402
 from PySide6.QtWidgets import QApplication, QTreeWidget, QTreeWidgetItem  # noqa: E402
 
+from projectboard import app as app_module  # noqa: E402
 from projectboard import model  # noqa: E402
 from projectboard.app import (  # noqa: E402
     DETAIL_UNAVAILABLE,
@@ -489,6 +490,25 @@ def test_the_window_carries_the_terminal_skin(app: QApplication, board: FakeBoar
     assert window.banner.property("gate") == "agent"
     window.tree.setCurrentItem(find(window.tree, "T-2", 0))
     assert window.banner.property("gate") == "human"
+    window.close()
+
+
+def test_the_window_carries_the_board_icon(app: QApplication, board: FakeBoard) -> None:
+    window = MainWindow(board, refresh=False)
+
+    assert not window.windowIcon().isNull()
+    assert window.windowIcon().availableSizes()
+    window.close()
+
+
+def test_a_missing_icon_does_not_stop_the_board(
+    monkeypatch: pytest.MonkeyPatch, app: QApplication, board: FakeBoard
+) -> None:
+    monkeypatch.setattr(app_module, "ICON_PATH", Path("no-such-icon.ico"))
+
+    window = MainWindow(board, refresh=False)
+
+    assert window.windowIcon().isNull()
     window.close()
 
 

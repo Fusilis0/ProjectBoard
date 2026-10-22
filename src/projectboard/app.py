@@ -11,10 +11,11 @@ from __future__ import annotations
 import ctypes
 import sys
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, Signal
-from PySide6.QtGui import QBrush, QColor, QFontDatabase, QGuiApplication
+from PySide6.QtGui import QBrush, QColor, QFontDatabase, QGuiApplication, QIcon
 from PySide6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
@@ -43,6 +44,8 @@ INBOX_COLUMNS = ("Project", "ID", "Status", "Waiting on")
 CLOCK_FORMAT = "%H:%M:%S"
 LOADING_DETAIL = "loading detail…"
 DETAIL_UNAVAILABLE = "detail unavailable — Refresh to retry"
+ICON_NAME = "projectboard.ico"
+ICON_PATH = Path(__file__).with_name(ICON_NAME)
 
 # --- terminal skin -----------------------------------------------------------------------
 # Colour and type only (FOUNDATION-09): every widget stays exactly where it is. The whole skin is
@@ -180,6 +183,14 @@ def _dark_title_bar(window: QWidget) -> None:
         return
 
 
+def app_icon() -> QIcon:
+    """The board's mark, shipped next to this module; a null icon when the asset is missing.
+
+    Cosmetic only (FOUNDATION-10): a missing file must never keep the board from starting.
+    """
+    return QIcon(str(ICON_PATH))
+
+
 def _find_task_item(tree: QTreeWidget, task_id: str, column: int) -> QTreeWidgetItem | None:
     """Find the row for ``task_id`` under any status header; ``None`` when it is gone."""
     for index in range(tree.topLevelItemCount()):
@@ -228,6 +239,9 @@ class MainWindow(QMainWindow):
     def __init__(self, board: Board, refresh: bool = True) -> None:
         super().__init__()
         self.setStyleSheet(THEME)
+        icon = app_icon()
+        self.setWindowIcon(icon)
+        QGuiApplication.setWindowIcon(icon)
         self.board = board
         self._current_action = ""
         self._detail_token = 0
