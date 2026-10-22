@@ -1,0 +1,72 @@
+id: FOUNDATION-04
+kind: task
+title: Refresh control so the board reloads task state on demand without restarting the window
+domain: foundation
+status: done
+type: normal
+stack: desktop-python
+schema_version: 2
+files:
+  - src/projectboard/app.py
+  - src/projectboard/model.py
+  - tests/test_app_smoke.py
+  - tests/test_model.py
+candidates: []
+contract_files: []
+architecture_change: false
+cross_domain: false
+api_change: false
+confidence: 0.65
+related_task: null
+attempt_count: 0
+verify_cycles: 1
+tier: T1
+model: null
+escalation_history: []
+created: "2026-10-21T14:08:44"
+updated: "2026-10-21T14:29:12"
+quota_cost: 0
+spec_hash: de43b6bc32f3a993
+artifact: user_visible
+artifact_files:
+  src/projectboard/app.py: infra
+  src/projectboard/model.py: infra
+  tests/test_app_smoke.py: test
+  tests/test_model.py: test
+artifact_source: "files:"
+gates:
+  spec_approval: human
+  post_build: human
+  v4: human
+  close: human
+gate_reason: "artifact=user_visible: only a human can see the rendered result (raised by SPEC: Artifact: user-visible)"
+gate_origin: approval
+gates_frozen_at: "2026-10-21T14:13:12"
+spec_hash_at_approval: de43b6bc32f3a993
+approved_at: "2026-10-21T14:13:12"
+previous_status: in_review
+last_run:
+  path: .agentic/runs/FOUNDATION-04-20261021-141801.log
+  result: green
+  full: true
+  tiers:
+    v0: PASS
+    v1: PASS
+    v2: PASS
+  at: "2026-10-21T14:18:04"
+verifier_verdict:
+  verdict: pass
+  blockers: 0
+  major: 0
+  minor: 3
+  criteria_met: 9
+  criteria_total: 9
+  run: .agentic/runs/FOUNDATION-04-20261021-141801.log
+  at: "2026-10-21T14:24:36"
+  note: Refresh re-renders in place via Board.refresh(); 9/9 criteria hold by code+tests+green log; gate is human, advance not run
+human_acceptance:
+  at: "2026-10-21T14:28:56"
+  note: refresh works
+  evidence: ""
+  by: human
+closed_by: "human:close"

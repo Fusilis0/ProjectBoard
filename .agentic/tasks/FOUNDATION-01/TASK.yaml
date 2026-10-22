@@ -1,0 +1,87 @@
+id: FOUNDATION-01
+kind: spike
+title: "ProjectBoard Phase 0 spike: throwaway terminal table of aiw task state across projects"
+domain: foundation
+status: done
+type: normal
+stack: desktop-python
+files:
+  - pyproject.toml
+  - src/projectboard/__init__.py
+  - src/projectboard/spike.py
+  - tests/test_spike.py
+  - .agentic/tasks/FOUNDATION-01/LOG.md
+candidates: []
+contract_files: []
+architecture_change: false
+cross_domain: false
+api_change: false
+confidence: 0.85
+related_task: null
+attempt_count: 3
+verify_cycles: 9
+tier: T1
+model: null
+escalation_history: []
+created: "2026-10-19T21:30:01"
+updated: "2026-10-20T16:06:02"
+quota_cost: 0
+spec_hash: dce3593bcaeda52e
+previous_status: in_review
+schema_version: 2
+artifact: infra
+artifact_files:
+  pyproject.toml: infra
+  src/projectboard/__init__.py: infra
+  src/projectboard/spike.py: infra
+  tests/test_spike.py: test
+  .agentic/tasks/FOUNDATION-01/LOG.md: docs
+artifact_source: "files:"
+gates:
+  spec_approval: human
+  post_build: auto
+  v4: not_applicable
+  close: auto
+gate_reason: "artifact=infra: the human decision is the SPEC (approved before the build); post-build conformance is machine + verifier evidence"
+gate_origin: approval
+gates_frozen_at: "2026-10-20T15:46:06"
+spec_hash_at_approval: dce3593bcaeda52e
+last_run:
+  path: .agentic/runs/FOUNDATION-01-20261020-155706.log
+  result: green
+  full: true
+  tiers:
+    v0: PASS
+    v1: PASS
+    v2: PASS
+  at: "2026-10-20T15:57:08"
+approved_at: "2026-10-20T15:46:06"
+scope_base:
+  at: "2026-10-20T15:33:55"
+  dirty:
+    - .opencode/opencode.jsonc
+    - AGENTS.md
+    - BRIEF.md
+    - DECISIONS.md
+    - PROJECT_RULES.md
+    - ROADMAP.md
+    - docs/domains/README.md
+    - pyproject.toml
+    - src/projectboard/__init__.py
+    - src/projectboard/__pycache__/__init__.cpython-311.pyc
+    - src/projectboard/__pycache__/spike.cpython-311.pyc
+    - src/projectboard/spike.py
+    - tests/__pycache__/test_spike.cpython-311-pytest-9.1.1.pyc
+    - tests/test_spike.py
+verifier_verdict:
+  verdict: pass
+  blockers: 0
+  major: 0
+  minor: 0
+  criteria_met: 9
+  criteria_total: 9
+  run: .agentic/runs/FOUNDATION-01-20261020-155706.log
+  at: "2026-10-20T16:01:59"
+  note: "Fresh-context review: all 9 criteria checked against code/tests, not test names (sorting, malformed-UTF8/no-id skip, byte-identical next_action vs real kit, hash-snapshot immutability, 4 bad-kit cases + missing arg, zero-task, unreadable-project). aiw verify green: .agentic/runs/FOUNDATION-01-20261020-155706.log, 21 passed, no skips/weakened tests in diff. Scope clean. LOG.md row carries human V4 verdict (b) + --json statement."
+closed_by: "aiw:auto"
+auto_advanced_at: "2026-10-20T16:06:02"

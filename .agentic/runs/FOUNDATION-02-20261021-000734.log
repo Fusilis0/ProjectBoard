@@ -1,0 +1,18 @@
+# verify FOUNDATION-02 @ 2026-10-21T00:07:34
+# tiers: v0, v1, v2
+# changes: .agentic/config.yaml, .agentic/quota.log, .agentic/runs/FOUNDATION-01-20261020-003413.log, .agentic/runs/FOUNDATION-01-20261020-004806.log, .agentic/runs/FOUNDATION-01-20261020-005314.log, .agentic/runs/FOUNDATION-01-20261020-005853.log, .agentic/runs/FOUNDATION-01-20261020-151543.log, .agentic/runs/FOUNDATION-01-20261020-153709.log, .agentic/runs/FOUNDATION-01-20261020-154225.log, .agentic/runs/FOUNDATION-01-20261020-154607.log, .agentic/runs/FOUNDATION-01-20261020-155706.log, .agentic/runs/FOUNDATION-02-20261020-220140.log, .agentic/runs/FOUNDATION-02-20261020-221121.log, .agentic/runs/FOUNDATION-02-20261021-000120.log, .agentic/runs/FOUNDATION-02-20261021-000655.log, .agentic/setup-brief.md, .agentic/tasks/FOUNDATION-01/CONTEXT.md, .agentic/tasks/FOUNDATION-01/EVIDENCE.md, .agentic/tasks/FOUNDATION-01/HANDOFF.md, .agentic/tasks/FOUNDATION-01/LOG.md, .agentic/tasks/FOUNDATION-01/SPEC.md, .agentic/tasks/FOUNDATION-01/TASK.yaml, .agentic/tasks/FOUNDATION-01/transitions.jsonl, .agentic/tasks/FOUNDATION-02/CONTEXT.md, .agentic/tasks/FOUNDATION-02/EVIDENCE.md, .agentic/tasks/FOUNDATION-02/LOG.md, .agentic/tasks/FOUNDATION-02/SPEC.md, .agentic/tasks/FOUNDATION-02/TASK.yaml, .agentic/tasks/FOUNDATION-02/transitions.jsonl, AGENTS.md, DECISIONS.md, PROJECT_RULES.md, ROADMAP.md, docs/domains/foundation.md
+
+
+===== v0 (format / lint) exit=0 =====
+$ python -m ruff check . && python -m ruff format --check .
+All checks passed!
+20 files already formatted
+
+===== v1 (build / typecheck) exit=0 =====
+$ python -m mypy src
+Success: no issues found in 2 source files
+
+===== v2 (unit tests) exit=0 =====
+$ python -m pytest -q
+.....................                                                    [100%]
+21 passed in 0.48s

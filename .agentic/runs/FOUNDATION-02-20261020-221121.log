@@ -1,0 +1,18 @@
+# verify FOUNDATION-02 @ 2026-10-20T22:11:21
+# tiers: v0, v1, v2
+# changes: .agentic/config.yaml, .agentic/quota.log, .agentic/runs/FOUNDATION-01-20261020-003413.log, .agentic/runs/FOUNDATION-01-20261020-004806.log, .agentic/runs/FOUNDATION-01-20261020-005314.log, .agentic/runs/FOUNDATION-01-20261020-005853.log, .agentic/runs/FOUNDATION-01-20261020-151543.log, .agentic/runs/FOUNDATION-01-20261020-153709.log, .agentic/runs/FOUNDATION-01-20261020-154225.log, .agentic/runs/FOUNDATION-01-20261020-154607.log, .agentic/runs/FOUNDATION-01-20261020-155706.log, .agentic/runs/FOUNDATION-02-20261020-220140.log, .agentic/setup-brief.md, .agentic/tasks/FOUNDATION-01/CONTEXT.md, .agentic/tasks/FOUNDATION-01/EVIDENCE.md, .agentic/tasks/FOUNDATION-01/HANDOFF.md, .agentic/tasks/FOUNDATION-01/LOG.md, .agentic/tasks/FOUNDATION-01/SPEC.md, .agentic/tasks/FOUNDATION-01/TASK.yaml, .agentic/tasks/FOUNDATION-01/transitions.jsonl, .agentic/tasks/FOUNDATION-02/CONTEXT.md, .agentic/tasks/FOUNDATION-02/EVIDENCE.md, .agentic/tasks/FOUNDATION-02/LOG.md, .agentic/tasks/FOUNDATION-02/SPEC.md, .agentic/tasks/FOUNDATION-02/TASK.yaml, .agentic/tasks/FOUNDATION-02/transitions.jsonl, .opencode/opencode.jsonc, AGENTS.md, BRIEF.md, DECISIONS.md, PROJECT_RULES.md, ROADMAP.md, docs/domains/README.md, docs/domains/foundation.md, pyproject.toml, src/projectboard/__init__.py, src/projectboard/__pycache__/__init__.cpython-311.pyc, src/projectboard/__pycache__/spike.cpython-311.pyc, src/projectboard/spike.py, tests/__pycache__/test_spike.cpython-311-pytest-9.1.1.pyc, tests/test_spike.py
+
+
+===== v0 (format / lint) exit=0 =====
+$ python -m ruff check . && python -m ruff format --check .
+All checks passed!
+20 files already formatted
+
+===== v1 (build / typecheck) exit=0 =====
+$ python -m mypy src
+Success: no issues found in 2 source files
+
+===== v2 (unit tests) exit=0 =====
+$ python -m pytest -q
+.....................                                                    [100%]
+21 passed in 0.54s

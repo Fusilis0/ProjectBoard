@@ -1,0 +1,87 @@
+# verify FOUNDATION-03 @ 2026-10-21T00:46:43
+# tiers: v0, v1, v2
+# changes: .agentic/config.yaml, .agentic/quota.log, .agentic/runs/FOUNDATION-01-20261020-003413.log, .agentic/runs/FOUNDATION-01-20261020-004806.log, .agentic/runs/FOUNDATION-01-20261020-005314.log, .agentic/runs/FOUNDATION-01-20261020-005853.log, .agentic/runs/FOUNDATION-01-20261020-151543.log, .agentic/runs/FOUNDATION-01-20261020-153709.log, .agentic/runs/FOUNDATION-01-20261020-154225.log, .agentic/runs/FOUNDATION-01-20261020-154607.log, .agentic/runs/FOUNDATION-01-20261020-155706.log, .agentic/runs/FOUNDATION-02-20261020-220140.log, .agentic/runs/FOUNDATION-02-20261020-221121.log, .agentic/runs/FOUNDATION-02-20261021-000120.log, .agentic/runs/FOUNDATION-02-20261021-000655.log, .agentic/runs/FOUNDATION-02-20261021-000734.log, .agentic/runs/FOUNDATION-03-20261021-004541.log, .agentic/setup-brief.md, .agentic/tasks/FOUNDATION-01/CONTEXT.md, .agentic/tasks/FOUNDATION-01/EVIDENCE.md, .agentic/tasks/FOUNDATION-01/HANDOFF.md, .agentic/tasks/FOUNDATION-01/LOG.md, .agentic/tasks/FOUNDATION-01/SPEC.md, .agentic/tasks/FOUNDATION-01/TASK.yaml, .agentic/tasks/FOUNDATION-01/transitions.jsonl, .agentic/tasks/FOUNDATION-02/CONTEXT.md, .agentic/tasks/FOUNDATION-02/EVIDENCE.md, .agentic/tasks/FOUNDATION-02/HANDOFF.md, .agentic/tasks/FOUNDATION-02/LOG.md, .agentic/tasks/FOUNDATION-02/SPEC.md, .agentic/tasks/FOUNDATION-02/TASK.yaml, .agentic/tasks/FOUNDATION-02/transitions.jsonl, .agentic/tasks/FOUNDATION-03/CONTEXT.md, .agentic/tasks/FOUNDATION-03/EVIDENCE.md, .agentic/tasks/FOUNDATION-03/LOG.md, .agentic/tasks/FOUNDATION-03/SPEC.md, .agentic/tasks/FOUNDATION-03/TASK.yaml, .agentic/tasks/FOUNDATION-03/transitions.jsonl, DECISIONS.md, ROADMAP.md, pyproject.toml, src/projectboard/__main__.py, src/projectboard/__pycache__/app.cpython-311.pyc, src/projectboard/__pycache__/model.cpython-311.pyc, src/projectboard/app.py, src/projectboard/model.py, tests/__pycache__/test_app_smoke.cpython-311-pytest-9.1.1.pyc, tests/__pycache__/test_model.cpython-311-pytest-9.1.1.pyc, tests/test_app_smoke.py, tests/test_model.py
+
+
+===== v0 (format / lint) exit=1 =====
+$ python -m ruff check . && python -m ruff format --check .
+All checks passed!
+unformatted: File would be reformatted
+   --> src\projectboard\app.py:111:21
+    |
+110 |         self.project_box.blockSignals(False)
+    -         warnings = [f"{state.project.name}: {state.warning}" for state in self.board.states
+    -                     if state.warning]
+111 +         warnings = [
+112 +             f"{state.project.name}: {state.warning}" for state in self.board.states if state.warning
+113 +         ]
+114 |         self.status_label.setText(" | ".join(warnings) if warnings else "read-only")
+    |
+
+unformatted: File would be reformatted
+   --> src\projectboard\model.py:104:35
+    |
+103 |     return [
+    -         Project(entry.name, entry)
+    -         for entry in entries
+    -         if (entry / ".agentic" / "tasks").is_dir()
+104 +         Project(entry.name, entry) for entry in entries if (entry / ".agentic" / "tasks").is_dir()
+105 |     ]
+--------------------------------------------------------------------------------
+212 | def load_detail(
+    -     project: Project, task_id: str, aiw_cmd: Iterable[str] | None = None,
+213 +     project: Project,
+214 +     task_id: str,
+215 +     aiw_cmd: Iterable[str] | None = None,
+216 |     timeout: float = DEFAULT_TIMEOUT,
+--------------------------------------------------------------------------------
+220 |         *(aiw_cmd if aiw_cmd is not None else aiw_command()),
+    -         "show", task_id, "--json",
+221 +         "show",
+222 +         task_id,
+223 +         "--json",
+224 |     ]
+    |
+
+unformatted: File would be reformatted
+  --> tests\test_app_smoke.py:56:17
+   |
+55 |     review = model.Task(
+   -         "alpha", "T-2", "in_review", "review the diff", ACCEPT, type="normal", tier="T2",
+   -         artifact="user_visible", last_run="runs/T-2-20261021-000000.log",
+56 +         "alpha",
+57 +         "T-2",
+58 +         "in_review",
+59 +         "review the diff",
+60 +         ACCEPT,
+61 +         type="normal",
+62 +         tier="T2",
+63 +         artifact="user_visible",
+64 +         last_run="runs/T-2-20261021-000000.log",
+65 |     )
+   |
+
+unformatted: File would be reformatted
+  --> tests\test_model.py:19:12
+   |
+18 | # needs a real kit. It answers `list` and `show` the way DEC-KIT-2 does.
+   - FAKE_AIW = '''\
+19 + FAKE_AIW = """\
+20 | import os
+--------------------------------------------------------------------------------
+37 |     print(os.environ.get("FAKE_AIW_LIST", '{"tasks": []}'))
+   - '''
+38 + """
+39 |
+   |
+
+4 files would be reformatted, 24 files already formatted
+
+===== v1 (build / typecheck) exit=0 =====
+$ python -m mypy src
+Success: no issues found in 4 source files
+
+===== v2 (unit tests) exit=0 =====
+$ python -m pytest -q
+............                                                             [100%]
+12 passed in 1.33s

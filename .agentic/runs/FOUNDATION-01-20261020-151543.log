@@ -1,0 +1,54 @@
+# verify FOUNDATION-01 @ 2026-10-20T15:15:43
+# tiers: v0, v1, v2
+# changes: .agentic/config.yaml, .agentic/quota.log, .agentic/runs/FOUNDATION-01-20261020-003413.log, .agentic/runs/FOUNDATION-01-20261020-004806.log, .agentic/runs/FOUNDATION-01-20261020-005314.log, .agentic/runs/FOUNDATION-01-20261020-005853.log, .agentic/setup-brief.md, .agentic/tasks/FOUNDATION-01/CONTEXT.md, .agentic/tasks/FOUNDATION-01/HANDOFF.md, .agentic/tasks/FOUNDATION-01/LOG.md, .agentic/tasks/FOUNDATION-01/SPEC.md, .agentic/tasks/FOUNDATION-01/TASK.yaml, .opencode/opencode.jsonc, AGENTS.md, BRIEF.md, DECISIONS.md, PROJECT_RULES.md, ROADMAP.md, docs/domains/README.md, pyproject.toml, src/projectboard/__init__.py, src/projectboard/__pycache__/__init__.cpython-311.pyc, src/projectboard/__pycache__/spike.cpython-311.pyc, src/projectboard/spike.py, tests/__pycache__/test_spike.cpython-311-pytest-9.1.1.pyc, tests/test_spike.py
+
+
+===== v0 (format / lint) exit=0 =====
+$ python -m ruff check . && python -m ruff format --check .
+All checks passed!
+14 files already formatted
+
+===== v1 (build / typecheck) exit=0 =====
+$ python -m mypy src
+Success: no issues found in 2 source files
+
+===== v2 (unit tests) exit=1 =====
+$ python -m pytest -q
+.F...................                                                    [100%]
+================================== FAILURES ===================================
+__________________ test_next_action_is_byte_identical_to_kit __________________
+
+tmp_path = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-30/test_next_action_is_byte_ident0')
+
+    def test_next_action_is_byte_identical_to_kit(tmp_path: Path) -> None:
+        """Criterion 2: every next action equals the kit's own `_derive_next_action`."""
+        kit = spike.parse_kit(kit_file())
+        root = tmp_path / "root"
+        root.mkdir()
+        statuses = sorted(EXPECTED_WAITING_ON)
+        tasks = {
+            f"TASK-{index:02d}": task_yaml(f"TASK-{index:02d}", status, title=f"Task {status}")
+            for index, status in enumerate(statuses)
+        }
+        add_project(root, "alpha", tasks)
+    
+        rows, warnings = spike.collect(root, kit)
+    
+        assert warnings == []
+        assert len(rows) == len(statuses)
+        by_id = {row.id: row for row in rows}
+        for index, status in enumerate(statuses):
+            task_id = f"TASK-{index:02d}"
+            parsed = kit.load_yaml(tasks[task_id])
+            assert by_id[task_id].next_action == kit.derive_next_action(parsed)
+            if status in PINNED_NEXT_ACTION:
+>               assert by_id[task_id].next_action == PINNED_NEXT_ACTION[status].format(tid=task_id)
+E               assert 'read .agenti...close TASK-06' == 'Review the d...close TASK-06'
+E                 
+E                 - Review the diff, do the V4 manual step, then aiw close TASK-06
+E                 + read .agentic/tasks/TASK-06/EVIDENCE.md, then aiw accept TASK-06 --note "..." and aiw close TASK-06
+
+tests\test_spike.py:143: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_spike.py::test_next_action_is_byte_identical_to_kit - asser...
+1 failed, 20 passed in 0.57s

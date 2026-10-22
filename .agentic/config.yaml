@@ -1,0 +1,91 @@
+# aiw project config - see docs/05_Model_and_Quota_Policy.md
+project: ProjectBoard
+stack: desktop-python
+wip_limit: 1
+attempt_limit: 3
+verify_cycle_limit: 3
+quota:
+  mode: free
+  daily:
+    T0: 40
+    T1: 20
+    T2: 6
+    verify_runs: 30
+verify:
+  v0: python -m ruff check . && python -m ruff format --check .
+  v1: python -m mypy src
+  v2: python -m pytest -q
+  v3: null
+paths:
+  source:
+    - src/**
+    - tests/**
+  forbidden_edit:
+    - .venv/**
+    - venv/**
+    - env/**
+    - site-packages/**
+    - __pycache__/**
+    - *.pyc
+    - *.pyo
+    - *.egg-info/**
+    - build/**
+    - dist/**
+    - *.whl
+    - .mypy_cache/**
+    - .ruff_cache/**
+    - .pytest_cache/**
+    - htmlcov/**
+    - .coverage
+    - *.spec
+    - uv.lock
+    - poetry.lock
+    - Pipfile.lock
+    - requirements.lock
+    - *.dll
+    - *.so
+    - *.dylib
+    - *.exe
+    - *.pyd
+    - *.onnx
+    - *.pt
+    - *.pth
+    - *.tflite
+    - models/**
+    - *.sqlite
+    - *.sqlite3
+    - *.db
+    - .env
+    - .env.*
+  contract:
+    - src/core/ports.py
+    - src/core/models.py
+    - src/core/catalog/schema.sql
+  human_only:
+    - .env
+    - .env.*
+    - *.pem
+    - *.key
+    - *.p12
+    - *.pfx
+    - *.jks
+    - *.keystore
+    - migrations/**
+    - .github/workflows/**
+    - deploy/**
+    - installer/**
+    - signing/**
+acceptance:
+  - Run the app against a folder of synthetic test photos and confirm the grid lists them with the correct dates and a thumbnail for each.
+  - Import a folder containing one corrupt image, one unsupported format and one non-image file; confirm the import reports all three and does not crash or silently skip them.
+  - Point the library at a folder and confirm that no index, cache, database or thumbnail is created inside that folder (SmartPhotoAlbum decision 6).
+  - Start an import of a large folder and confirm the window stays responsive and reports progress rather than freezing.
+thresholds:
+  trivial_max_files: 2
+  smart_min_files: 9
+workflow:
+  version: 5
+  sessions: [designer, worker]
+  human_surface: chat            # no terminal, no slash commands
+  acceptance: human words in chat, recorded by the worker with `aiw done --said`
+  small_change_max_files: 2

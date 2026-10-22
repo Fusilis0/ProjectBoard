@@ -1,0 +1,18 @@
+# verify FOUNDATION-03 @ 2026-10-21T01:05:57
+# tiers: v0, v1, v2
+# changes: .agentic/config.yaml, .agentic/quota.log, .agentic/runs/FOUNDATION-01-20261020-003413.log, .agentic/runs/FOUNDATION-01-20261020-004806.log, .agentic/runs/FOUNDATION-01-20261020-005314.log, .agentic/runs/FOUNDATION-01-20261020-005853.log, .agentic/runs/FOUNDATION-01-20261020-151543.log, .agentic/runs/FOUNDATION-01-20261020-153709.log, .agentic/runs/FOUNDATION-01-20261020-154225.log, .agentic/runs/FOUNDATION-01-20261020-154607.log, .agentic/runs/FOUNDATION-01-20261020-155706.log, .agentic/runs/FOUNDATION-02-20261020-220140.log, .agentic/runs/FOUNDATION-02-20261020-221121.log, .agentic/runs/FOUNDATION-02-20261021-000120.log, .agentic/runs/FOUNDATION-02-20261021-000655.log, .agentic/runs/FOUNDATION-02-20261021-000734.log, .agentic/runs/FOUNDATION-03-20261021-004541.log, .agentic/runs/FOUNDATION-03-20261021-004643.log, .agentic/runs/FOUNDATION-03-20261021-004705.log, .agentic/runs/FOUNDATION-03-20261021-005534.log, .agentic/setup-brief.md, .agentic/tasks/FOUNDATION-01/CONTEXT.md, .agentic/tasks/FOUNDATION-01/EVIDENCE.md, .agentic/tasks/FOUNDATION-01/HANDOFF.md, .agentic/tasks/FOUNDATION-01/LOG.md, .agentic/tasks/FOUNDATION-01/SPEC.md, .agentic/tasks/FOUNDATION-01/TASK.yaml, .agentic/tasks/FOUNDATION-01/transitions.jsonl, .agentic/tasks/FOUNDATION-02/CONTEXT.md, .agentic/tasks/FOUNDATION-02/EVIDENCE.md, .agentic/tasks/FOUNDATION-02/HANDOFF.md, .agentic/tasks/FOUNDATION-02/LOG.md, .agentic/tasks/FOUNDATION-02/SPEC.md, .agentic/tasks/FOUNDATION-02/TASK.yaml, .agentic/tasks/FOUNDATION-02/transitions.jsonl, .agentic/tasks/FOUNDATION-03/CONTEXT.md, .agentic/tasks/FOUNDATION-03/EVIDENCE.md, .agentic/tasks/FOUNDATION-03/LOG.md, .agentic/tasks/FOUNDATION-03/SPEC.md, .agentic/tasks/FOUNDATION-03/TASK.yaml, .agentic/tasks/FOUNDATION-03/transitions.jsonl, DECISIONS.md, ROADMAP.md, pyproject.toml, src/projectboard/__main__.py, src/projectboard/__pycache__/__main__.cpython-311.pyc, src/projectboard/__pycache__/app.cpython-311.pyc, src/projectboard/__pycache__/model.cpython-311.pyc, src/projectboard/app.py, src/projectboard/model.py, tests/__pycache__/test_app_smoke.cpython-311-pytest-9.1.1.pyc, tests/__pycache__/test_model.cpython-311-pytest-9.1.1.pyc, tests/test_app_smoke.py, tests/test_model.py
+
+
+===== v0 (format / lint) exit=0 =====
+$ python -m ruff check . && python -m ruff format --check .
+All checks passed!
+28 files already formatted
+
+===== v1 (build / typecheck) exit=0 =====
+$ python -m mypy src
+Success: no issues found in 4 source files
+
+===== v2 (unit tests) exit=0 =====
+$ python -m pytest -q
+.............                                                            [100%]
+13 passed in 0.82s

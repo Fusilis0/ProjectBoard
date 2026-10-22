@@ -1,0 +1,147 @@
+{
+  // Project-level OpenCode V2 configuration template.
+  // `aiw init` copies this to <project>/.opencode/opencode.jsonc
+  //
+  // Structurally correct for OpenCode V2: use `permissions` (a list of
+  // {action, resource, effect}), never V1's `permission`/`tools`/`bash`.
+  "$schema": "https://opencode.ai/config.json",
+
+  // Two chats per project: Designer and Worker. Worker is the default because most
+  // messages are "build this / fix this". There are no slash commands in v5; the human
+  // writes prose and the agent adopts the role it is addressed as.
+  "default_agent": "worker",
+
+  // ---------------------------------------------------------------------------
+  // Instruction files loaded in every session, alongside any discovered AGENTS.md.
+  //   AGENTS.md        = the loop rules (from this kit)
+  //   PROJECT_RULES.md = this project's invariants
+  // Add globs if you split rules up, e.g. "docs/domains/*.md".
+  // ---------------------------------------------------------------------------
+  "instructions": ["AGENTS.md", "PROJECT_RULES.md"],
+
+  // ---------------------------------------------------------------------------
+  // Permissions. Ordered list, LAST MATCH WINS, so broad rules come first and
+  // exceptions after. Only denials (and one narrow allow) are listed: anything
+  // unmatched keeps OpenCode's default allow.
+  //
+  // IMPORTANT — pattern syntax: `*` matches zero or more characters INCLUDING `/`.
+  // So `*node_modules/*` matches both `node_modules/x` and `app/node_modules/x`,
+  // while `**/node_modules/**` would NOT match the root-level case, because `**`
+  // is just two wildcards and the literal `/` in between has to exist.
+  // That is why every pattern below starts with `*` or is written twice.
+  //
+  // This is the second layer. The first is each stack profile's `forbidden_edit`
+  // list, which `aiw` enforces as a scope check before a task even starts.
+  // ---------------------------------------------------------------------------
+  "permissions": [
+    // --- Lockfiles: the package manager owns these, never an agent ---------------
+    { "action": "edit", "resource": "*.lock", "effect": "deny" },
+    { "action": "edit", "resource": "*lock.json", "effect": "deny" },
+    { "action": "edit", "resource": "*.lockb", "effect": "deny" },
+    { "action": "edit", "resource": "*.lockfile", "effect": "deny" },
+    { "action": "edit", "resource": "*shrinkwrap.json", "effect": "deny" },
+
+    // --- Generated output: a build reproduces it; editing it hides the bug ------
+    { "action": "edit", "resource": "*node_modules/*", "effect": "deny" },
+    { "action": "edit", "resource": "*dist/*", "effect": "deny" },
+    { "action": "edit", "resource": "*build/*", "effect": "deny" },
+    { "action": "edit", "resource": "*out/*", "effect": "deny" },
+    { "action": "edit", "resource": "*coverage/*", "effect": "deny" },
+    { "action": "edit", "resource": "*.next/*", "effect": "deny" },
+    { "action": "edit", "resource": "*.nuxt/*", "effect": "deny" },
+    { "action": "edit", "resource": "*.svelte-kit/*", "effect": "deny" },
+    { "action": "edit", "resource": "*.turbo/*", "effect": "deny" },
+    { "action": "edit", "resource": "*.cache/*", "effect": "deny" },
+    { "action": "edit", "resource": "*.venv/*", "effect": "deny" },
+    { "action": "edit", "resource": "*site-packages/*", "effect": "deny" },
+    { "action": "edit", "resource": "*__pycache__/*", "effect": "deny" },
+    { "action": "edit", "resource": "*.dart_tool/*", "effect": "deny" },
+    { "action": "edit", "resource": "*.gradle/*", "effect": "deny" },
+    { "action": "edit", "resource": "*Pods/*", "effect": "deny" },
+    // Unity / Unreal: engine-side and imported artefacts
+
+
+    { "action": "edit", "resource": "*obj/*", "effect": "deny" },
+    { "action": "edit", "resource": "*Binaries/*", "effect": "deny" },
+    { "action": "edit", "resource": "*Intermediate/*", "effect": "deny" },
+    { "action": "edit", "resource": "*Saved/*", "effect": "deny" },
+    { "action": "edit", "resource": "*DerivedDataCache/*", "effect": "deny" },
+    { "action": "edit", "resource": "*DerivedData/*", "effect": "deny" },
+
+    // --- Binaries and packaged artefacts: unverifiable by any pipeline ---------
+    { "action": "edit", "resource": "*.dll", "effect": "deny" },
+    { "action": "edit", "resource": "*.exe", "effect": "deny" },
+    { "action": "edit", "resource": "*.so", "effect": "deny" },
+    { "action": "edit", "resource": "*.dylib", "effect": "deny" },
+    { "action": "edit", "resource": "*.jar", "effect": "deny" },
+    { "action": "edit", "resource": "*.pyc", "effect": "deny" },
+    { "action": "edit", "resource": "*.pak", "effect": "deny" },
+    { "action": "edit", "resource": "*.uasset", "effect": "deny" },
+    { "action": "edit", "resource": "*.umap", "effect": "deny" },
+    { "action": "edit", "resource": "*.unity", "effect": "deny" },
+    { "action": "edit", "resource": "*.prefab", "effect": "deny" },
+    { "action": "edit", "resource": "*.fbx", "effect": "deny" },
+    { "action": "edit", "resource": "*.blend", "effect": "deny" },
+    { "action": "edit", "resource": "*.psd", "effect": "deny" },
+
+    // --- Secrets and environment files ----------------------------------------
+    { "action": "edit", "resource": "*.env", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.*", "effect": "deny" },
+    { "action": "edit", "resource": "*.pem", "effect": "deny" },
+    { "action": "edit", "resource": "*.key", "effect": "deny" },
+    { "action": "edit", "resource": "*.p12", "effect": "deny" },
+    { "action": "edit", "resource": "*.pfx", "effect": "deny" },
+    { "action": "edit", "resource": "*id_rsa*", "effect": "deny" },
+    { "action": "edit", "resource": "*id_ed25519*", "effect": "deny" },
+    { "action": "edit", "resource": "*credentials.json", "effect": "deny" },
+
+    // --- Destructive shell. `shell` resources match raw command text. ----------
+    { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "npm publish *", "effect": "deny" },
+    { "action": "shell", "resource": "pnpm publish *", "effect": "deny" },
+    { "action": "shell", "resource": "yarn publish *", "effect": "deny" },
+    { "action": "shell", "resource": "Remove-Item * -Recurse*", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard *", "effect": "deny" },
+    { "action": "shell", "resource": "git clean -fd *", "effect": "deny" },
+    { "action": "shell", "resource": "DROP DATABASE *", "effect": "deny" },
+
+    // --- Narrow exceptions, AFTER the broad denies ----------------------------
+    // A committed template for environment files is meant to be edited.
+    { "action": "edit", "resource": "*.env.example", "effect": "allow" },
+    { "action": "edit", "resource": "*.env.sample", "effect": "allow" },
+
+    // Ask before reading or writing anything outside the project directory.
+    { "action": "external_directory", "resource": "*", "effect": "ask" }
+  ],
+
+  // ---------------------------------------------------------------------------
+  // Agent → model map. THIS is the single place to retune the tier policy.
+  //   T0 = mechanical (longcat, mimo)
+  //   T1 = build     (deepseek-v4.1-flash, glm-5.3-flash)
+  //   T2 = reason    (beam#high, space-bunny#high, big-pickle)
+  // The same models also appear in ~/.config/opencode/agents/*.md frontmatter.
+  // Keep the two in sync; change the tier here and in the agent file.
+  // See docs/05_Model_and_Quota_Policy.md.
+  // ---------------------------------------------------------------------------
+  "agents": {
+    // T1 — the worker chat. Highest volume; builds, tests, fixes and closes.
+    // >>> MOVE TO PAID MODE: change this one line <<<
+    // Swap the free model for your paid workhorse (e.g. "anthropic/claude-sonnet-4-5")
+    // and leave the rest alone.
+    "worker": { "model": "opencode/deepseek-v4.1-flash-free" },
+
+    // T2 — the designer chat. Decisions, specs, trade-offs, contracts.
+    "designer": { "model": "opencode/beam-free#high" },
+
+    // T1 — adversarial review, invoked by the worker. Must NOT be the worker's model,
+    // or it shares its blind spots.
+    "verifier": { "model": "opencode/glm-5.3-flash-free" },
+
+    // T0 — read-only recon, invoked by either chat.
+    "scout": { "model": "opencode/mimo-v2.6-flash-free" },
+
+    // T0 — documentation upkeep, invoked after a change lands.
+    "scribe": { "model": "opencode/longcat-2.5-preview-free" }
+  }
+}

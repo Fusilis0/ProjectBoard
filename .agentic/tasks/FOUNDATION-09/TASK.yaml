@@ -1,0 +1,68 @@
+id: FOUNDATION-09
+kind: task
+title: "Terminal skin for the board: monospace, dark, boxed panels - same layout"
+domain: foundation
+status: done
+type: normal
+stack: desktop-python
+schema_version: 2
+files:
+  - src/projectboard/app.py
+  - tests/test_app_smoke.py
+candidates: []
+contract_files: []
+architecture_change: false
+cross_domain: false
+api_change: false
+confidence: 0.65
+related_task: null
+attempt_count: 1
+verify_cycles: 3
+tier: T1
+model: null
+escalation_history: []
+created: "2026-10-22T12:50:06"
+updated: "2026-10-22T13:24:42"
+quota_cost: 0
+spec_hash: 8a6973f83fa79560
+artifact: user_visible
+artifact_files:
+  src/projectboard/app.py: infra
+  tests/test_app_smoke.py: test
+artifact_source: "files:"
+gates:
+  spec_approval: human
+  post_build: human
+  v4: human
+  close: human
+gate_reason: "artifact=user_visible: only a human can see the rendered result (raised by SPEC: Artifact: user-visible)"
+gate_origin: approval
+gates_frozen_at: "2026-10-22T12:50:51"
+spec_hash_at_approval: ac17ec3cb2358a5f
+approved_at: "2026-10-22T12:50:51"
+previous_status: in_review
+last_run:
+  path: .agentic/runs/FOUNDATION-09-20261022-132433.log
+  result: green
+  full: true
+  tiers:
+    v0: PASS
+    v1: PASS
+    v2: PASS
+  at: "2026-10-22T13:24:36"
+verifier_verdict:
+  verdict: pass
+  blockers: 0
+  major: 0
+  minor: 3
+  criteria_met: 7
+  criteria_total: 7
+  run: .agentic/runs/FOUNDATION-09-20261022-132433.log
+  at: "2026-10-22T13:24:41"
+  note: "Round 1's two majors resolved (title-bar theming disclosed in the SPEC and seen by the human; ordering-proof record corrected and carried in V4). Round 2's only blocker - a green run that predated the fixes - closed by the fresh run .agentic/runs/FOUNDATION-09-20261022-132433.log. Three minors: 2 dismissed (branch arrows are drawn; column widths changed, no widget moved, human accepted) and 1 reworded (test comment)."
+human_acceptance:
+  at: "2026-10-22T13:24:42"
+  note: okay i like it. you can close it.
+  evidence: ""
+  by: human (chat)
+closed_by: worker (aiw done)

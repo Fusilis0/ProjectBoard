@@ -1,0 +1,72 @@
+# AGENTS.md — ProjectBoard
+
+ProjectBoard is a local, read-only desktop dashboard over the `.agentic/` workflow state of the projects in
+`C:\Users\PC\Documents\ARCA9_Projects`. It shows which job is in flight and what the engine says is next. The v5
+target is to replace that command-shaped `next_action` with what the human must look at or decide, and which
+chat holds the work (`BOARD-V5`). It must never write project state and must never stand in for a human
+decision.
+
+The global loop rules are loaded already. This file adds only what is true for **this** project. The human talks
+in the desktop app and never types a command.
+
+## Stack and commands (you run these, never the human)
+
+| | |
+|---|---|
+| Stack profile | `desktop-python` (see `.agentic/config.yaml`) |
+| Install | `python -m pip install -e .` |
+| Run | `python -m projectboard` |
+| Tests | `python -m pytest -q` |
+| Lint / types | `python -m ruff check .` · `python -m ruff format --check .` · `python -m mypy src` |
+
+The verification pipeline is the `verify:` block in `.agentic/config.yaml`. Do not duplicate it here.
+
+## The two chats
+
+- **Designer** — decides the read model, the data contract with the kit, and the board's UX. Never writes code.
+- **Worker** — implements, tests, launches the app, closes. Never redesigns the product.
+
+If the human says *"you are the designer session of ProjectBoard"* or *"you are the worker session"*, adopt that
+role and read `.agentic/sessions/designer.md` or `.agentic/sessions/worker.md` first.
+
+## Layout
+
+```
+src/projectboard/   app.py (render), model.py (read model), __main__.py
+tests/
+docs/design/        design notes, one per topic
+docs/domains/       what each area is and its invariants
+.agentic/           task ledger, run logs, session memory
+```
+
+## Project-specific rules
+
+1. **Read-only, always.** The board never writes, moves, closes, accepts or verifies another project's state.
+   It observes and renders.
+2. **It never turns a human decision into a click.** It may show what to look at and what is waiting; the human
+   still says "looks good" or "change this" in chat.
+3. **The kit's `--json` output is the contract.** Parse it; do not re-derive workflow state from `TASK.yaml` or
+   from prose.
+4. **No network, no telemetry.** It is a local tool.
+5. **One unreadable project must not crash the board.** The failure mode is a per-project warning.
+
+## What "done" means here
+
+1. The pipeline is green for the change.
+2. A UI change needs the human to look at the running window and say **looks good**.
+3. The worker closes it: `aiw done <ID>` for non-visual work, `aiw done <ID> --said "<their words>"` for UI.
+
+## Known gap after the v5 change
+
+The board still renders the engine's `next_action` — the old "next command" idea. Adapting it to show **what the
+human must look at or decide** and **what each chat is doing** is `ROADMAP.md` item `BOARD-V5`. That is a task,
+not a drive-by edit.
+
+## Where the state lives
+
+- `.agentic/tasks/<ID>/` — `TASK.yaml`, `SPEC.md`, `CONTEXT.md`, `EVIDENCE.md`, `HANDOFF.md`, `LOG.md`
+- `.agentic/runs/` — verification logs
+- `.agentic/sessions/` — the designer's and worker's memory, plus `transfer.md`
+- `ROADMAP.md` — the queue; `DECISIONS.md` — the decisions that constrain future work
+
+If it matters, it is in a file. If it is in a file, the next chat can find it.

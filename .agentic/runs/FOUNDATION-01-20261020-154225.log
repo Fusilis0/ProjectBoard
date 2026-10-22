@@ -1,0 +1,27 @@
+# verify FOUNDATION-01 @ 2026-10-20T15:42:25
+# tiers: v0, v1, v2
+# changes: .agentic/config.yaml, .agentic/quota.log, .agentic/runs/FOUNDATION-01-20261020-003413.log, .agentic/runs/FOUNDATION-01-20261020-004806.log, .agentic/runs/FOUNDATION-01-20261020-005314.log, .agentic/runs/FOUNDATION-01-20261020-005853.log, .agentic/runs/FOUNDATION-01-20261020-151543.log, .agentic/runs/FOUNDATION-01-20261020-153709.log, .agentic/setup-brief.md, .agentic/tasks/FOUNDATION-01/CONTEXT.md, .agentic/tasks/FOUNDATION-01/EVIDENCE.md, .agentic/tasks/FOUNDATION-01/HANDOFF.md, .agentic/tasks/FOUNDATION-01/LOG.md, .agentic/tasks/FOUNDATION-01/SPEC.md, .agentic/tasks/FOUNDATION-01/TASK.yaml, .agentic/tasks/FOUNDATION-01/transitions.jsonl, pyproject.toml, src/projectboard/__init__.py, src/projectboard/spike.py, tests/test_spike.py
+
+
+===== v0 (format / lint) exit=1 =====
+$ python -m ruff check . && python -m ruff format --check .
+All checks passed!
+unformatted: File would be reformatted
+  --> tests\test_spike.py:37:5
+   |
+36 |     "in_review": "read .agentic/tasks/{tid}/EVIDENCE.md, then aiw accept {tid} "
+   -                  "--note \"...\" and aiw close {tid}",
+37 +     '--note "..." and aiw close {tid}',
+38 | }
+   |
+
+1 file would be reformatted, 14 files already formatted
+
+===== v1 (build / typecheck) exit=0 =====
+$ python -m mypy src
+Success: no issues found in 2 source files
+
+===== v2 (unit tests) exit=0 =====
+$ python -m pytest -q
+.....................                                                    [100%]
+21 passed in 0.45s

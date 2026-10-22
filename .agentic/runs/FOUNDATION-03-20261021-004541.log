@@ -1,0 +1,295 @@
+# verify FOUNDATION-03 @ 2026-10-21T00:45:41
+# tiers: v0, v1, v2
+# changes: .agentic/config.yaml, .agentic/quota.log, .agentic/runs/FOUNDATION-01-20261020-003413.log, .agentic/runs/FOUNDATION-01-20261020-004806.log, .agentic/runs/FOUNDATION-01-20261020-005314.log, .agentic/runs/FOUNDATION-01-20261020-005853.log, .agentic/runs/FOUNDATION-01-20261020-151543.log, .agentic/runs/FOUNDATION-01-20261020-153709.log, .agentic/runs/FOUNDATION-01-20261020-154225.log, .agentic/runs/FOUNDATION-01-20261020-154607.log, .agentic/runs/FOUNDATION-01-20261020-155706.log, .agentic/runs/FOUNDATION-02-20261020-220140.log, .agentic/runs/FOUNDATION-02-20261020-221121.log, .agentic/runs/FOUNDATION-02-20261021-000120.log, .agentic/runs/FOUNDATION-02-20261021-000655.log, .agentic/runs/FOUNDATION-02-20261021-000734.log, .agentic/setup-brief.md, .agentic/tasks/FOUNDATION-01/CONTEXT.md, .agentic/tasks/FOUNDATION-01/EVIDENCE.md, .agentic/tasks/FOUNDATION-01/HANDOFF.md, .agentic/tasks/FOUNDATION-01/LOG.md, .agentic/tasks/FOUNDATION-01/SPEC.md, .agentic/tasks/FOUNDATION-01/TASK.yaml, .agentic/tasks/FOUNDATION-01/transitions.jsonl, .agentic/tasks/FOUNDATION-02/CONTEXT.md, .agentic/tasks/FOUNDATION-02/EVIDENCE.md, .agentic/tasks/FOUNDATION-02/HANDOFF.md, .agentic/tasks/FOUNDATION-02/LOG.md, .agentic/tasks/FOUNDATION-02/SPEC.md, .agentic/tasks/FOUNDATION-02/TASK.yaml, .agentic/tasks/FOUNDATION-02/transitions.jsonl, .agentic/tasks/FOUNDATION-03/CONTEXT.md, .agentic/tasks/FOUNDATION-03/EVIDENCE.md, .agentic/tasks/FOUNDATION-03/LOG.md, .agentic/tasks/FOUNDATION-03/SPEC.md, .agentic/tasks/FOUNDATION-03/TASK.yaml, .agentic/tasks/FOUNDATION-03/transitions.jsonl, DECISIONS.md, ROADMAP.md, pyproject.toml, src/projectboard/__main__.py, src/projectboard/app.py, src/projectboard/model.py, tests/test_app_smoke.py, tests/test_model.py
+
+
+===== v0 (format / lint) exit=1 =====
+$ python -m ruff check . && python -m ruff format --check .
+E501 Line too long (103 > 100)
+   --> src\projectboard\model.py:103:101
+    |
+101 |     except OSError as exc:
+102 |         raise DiscoveryError(f"cannot read {base}: {exc}") from exc
+103 |     return [Project(entry.name, entry) for entry in entries if (entry / ".agentic" / "tasks").is_dir()]
+    |                                                                                                     ^^^
+
+Found 1 error.
+
+===== v1 (build / typecheck) exit=0 =====
+$ python -m mypy src
+Success: no issues found in 4 source files
+
+===== v2 (unit tests) exit=1 =====
+$ python -m pytest -q
+FFF.FFFFF.FF                                                             [100%]
+================================== FAILURES ===================================
+______________ test_window_groups_tasks_and_shows_the_kit_action ______________
+
+app = <PySide6.QtWidgets.QApplication(0x1eaf51ce7b0) at 0x000001EAF3912680>
+board = <test_app_smoke.FakeBoard object at 0x000001EAF3913310>
+
+    def test_window_groups_tasks_and_shows_the_kit_action(app: QApplication, board: FakeBoard) -> None:
+        window = MainWindow(board)
+    
+        assert [window.project_box.itemText(i) for i in range(window.project_box.count())] == [
+            "alpha",
+            "beta",
+        ]
+>       assert headers(window.tree) == ["IN_PROGRESS  (1)", "IN_REVIEW  (1)"]
+E       AssertionError: assert ['IN_PROGRESS...  (1)', 'T-2'] == ['IN_PROGRESS..._REVIEW  (1)']
+E         
+E         At index 1 diff: 'T-1' != 'IN_REVIEW  (1)'
+E         Left contains 2 more items, first extra item: 'IN_REVIEW  (1)'
+E         Use -v to get more diff
+
+tests\test_app_smoke.py:94: AssertionError
+_____________________ test_waiting_on_me_is_cross_project _____________________
+
+app = <PySide6.QtWidgets.QApplication(0x1eaf51ce7b0) at 0x000001EAF3912680>
+board = <test_app_smoke.FakeBoard object at 0x000001EAF3912710>
+
+    def test_waiting_on_me_is_cross_project(app: QApplication, board: FakeBoard) -> None:
+        window = MainWindow(board)
+        window.tabs.setCurrentIndex(1)
+    
+>       assert headers(window.inbox) == ["IN_REVIEW  (1)", "SPECCED  (1)"]
+E       AssertionError: assert ['IN_REVIEW  ... (1)', 'beta'] == ['IN_REVIEW  ...SPECCED  (1)']
+E         
+E         At index 1 diff: 'alpha' != 'SPECCED  (1)'
+E         Left contains 2 more items, first extra item: 'SPECCED  (1)'
+E         Use -v to get more diff
+
+tests\test_app_smoke.py:114: AssertionError
+__________________ test_discover_finds_only_projects_sorted ___________________
+
+tmp_path = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-51/test_discover_finds_only_proje0')
+
+    def test_discover_finds_only_projects_sorted(tmp_path: Path) -> None:
+>       make_project(tmp_path, "zeta")
+
+tests\test_model.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_model.py:52: in make_project
+    (path / ".agentic" / "tasks").mkdir()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-51/test_discover_finds_only_proje0/zeta/.agentic/tasks')
+mode = 511, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] Sistem belirtilen yolu bulamıyor: 'C:\\Users\\PC\\AppData\\Local\\Temp\\pytest-of-PC\\pytest-51\\test_discover_finds_only_proje0\\zeta\\.agentic\\tasks'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\pathlib.py:1116: FileNotFoundError
+____________________ test_load_project_parses_the_kit_json ____________________
+
+tmp_path = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-51/test_load_project_parses_the_k0')
+fake_aiw = ['C:\\Users\\PC\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe', 'C:\\Users\\PC\\AppData\\Local\\Temp\\pytest-of-PC\\pytest-51\\test_load_project_parses_the_k0\\fake_aiw.py']
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EAF3939690>
+
+    def test_load_project_parses_the_kit_json(
+        tmp_path: Path, fake_aiw: list[str], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+>       project = model.Project("alpha", make_project(tmp_path, "alpha"))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_model.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_model.py:52: in make_project
+    (path / ".agentic" / "tasks").mkdir()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-51/test_load_project_parses_the_k0/alpha/.agentic/tasks')
+mode = 511, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] Sistem belirtilen yolu bulamıyor: 'C:\\Users\\PC\\AppData\\Local\\Temp\\pytest-of-PC\\pytest-51\\test_load_project_parses_the_k0\\alpha\\.agentic\\tasks'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\pathlib.py:1116: FileNotFoundError
+_______________ test_load_project_reports_bad_exit_as_a_warning _______________
+
+tmp_path = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-51/test_load_project_reports_bad_0')
+fake_aiw = ['C:\\Users\\PC\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe', 'C:\\Users\\PC\\AppData\\Local\\Temp\\pytest-of-PC\\pytest-51\\test_load_project_reports_bad_0\\fake_aiw.py']
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EAF38ABE50>
+
+    def test_load_project_reports_bad_exit_as_a_warning(
+        tmp_path: Path, fake_aiw: list[str], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+>       project = model.Project("alpha", make_project(tmp_path, "alpha"))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_model.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_model.py:52: in make_project
+    (path / ".agentic" / "tasks").mkdir()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-51/test_load_project_reports_bad_0/alpha/.agentic/tasks')
+mode = 511, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] Sistem belirtilen yolu bulamıyor: 'C:\\Users\\PC\\AppData\\Local\\Temp\\pytest-of-PC\\pytest-51\\test_load_project_reports_bad_0\\alpha\\.agentic\\tasks'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\pathlib.py:1116: FileNotFoundError
+_______________ test_load_project_reports_bad_json_as_a_warning _______________
+
+tmp_path = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-51/test_load_project_reports_bad_1')
+fake_aiw = ['C:\\Users\\PC\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe', 'C:\\Users\\PC\\AppData\\Local\\Temp\\pytest-of-PC\\pytest-51\\test_load_project_reports_bad_1\\fake_aiw.py']
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EAF3890B90>
+
+    def test_load_project_reports_bad_json_as_a_warning(
+        tmp_path: Path, fake_aiw: list[str], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+>       project = model.Project("alpha", make_project(tmp_path, "alpha"))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_model.py:123: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_model.py:52: in make_project
+    (path / ".agentic" / "tasks").mkdir()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-51/test_load_project_reports_bad_1/alpha/.agentic/tasks')
+mode = 511, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] Sistem belirtilen yolu bulamıyor: 'C:\\Users\\PC\\AppData\\Local\\Temp\\pytest-of-PC\\pytest-51\\test_load_project_reports_bad_1\\alpha\\.agentic\\tasks'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\pathlib.py:1116: FileNotFoundError
+______________ test_load_project_reports_a_timeout_as_a_warning _______________
+
+tmp_path = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-51/test_load_project_reports_a_ti0')
+fake_aiw = ['C:\\Users\\PC\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe', 'C:\\Users\\PC\\AppData\\Local\\Temp\\pytest-of-PC\\pytest-51\\test_load_project_reports_a_ti0\\fake_aiw.py']
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EAF38B6A10>
+
+    def test_load_project_reports_a_timeout_as_a_warning(
+        tmp_path: Path, fake_aiw: list[str], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+>       project = model.Project("alpha", make_project(tmp_path, "alpha"))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_model.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_model.py:52: in make_project
+    (path / ".agentic" / "tasks").mkdir()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-51/test_load_project_reports_a_ti0/alpha/.agentic/tasks')
+mode = 511, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] Sistem belirtilen yolu bulamıyor: 'C:\\Users\\PC\\AppData\\Local\\Temp\\pytest-of-PC\\pytest-51\\test_load_project_reports_a_ti0\\alpha\\.agentic\\tasks'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\pathlib.py:1116: FileNotFoundError
+_______________ test_one_broken_project_does_not_hide_the_other _______________
+
+tmp_path = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-51/test_one_broken_project_does_n0')
+fake_aiw = ['C:\\Users\\PC\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe', 'C:\\Users\\PC\\AppData\\Local\\Temp\\pytest-of-PC\\pytest-51\\test_one_broken_project_does_n0\\fake_aiw.py']
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001EAF393AF10>
+
+    def test_one_broken_project_does_not_hide_the_other(
+        tmp_path: Path, fake_aiw: list[str], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+>       make_project(tmp_path, "good")
+
+tests\test_model.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_model.py:52: in make_project
+    (path / ".agentic" / "tasks").mkdir()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-51/test_one_broken_project_does_n0/good/.agentic/tasks')
+mode = 511, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] Sistem belirtilen yolu bulamıyor: 'C:\\Users\\PC\\AppData\\Local\\Temp\\pytest-of-PC\\pytest-51\\test_one_broken_project_does_n0\\good\\.agentic\\tasks'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\pathlib.py:1116: FileNotFoundError
+_______________ test_waiting_on_me_is_exactly_the_human_states ________________
+
+    def test_waiting_on_me_is_exactly_the_human_states() -> None:
+        tasks = [
+            model.Task("alpha", "T-1", "specced", "s", "approve"),
+            model.Task("beta", "T-2", "in_review", "r", "accept"),
+            model.Task("beta", "T-3", "blocked", "b", "resolve"),
+            model.Task("alpha", "T-4", "needs_design", "n", "design"),
+            model.Task("alpha", "T-5", "in_progress", "i", "verify"),
+            model.Task("beta", "T-6", "done", "d", "nothing"),
+        ]
+    
+        inbox = model.waiting_on_me(tasks)
+    
+>       assert [task.id for task in inbox] == ["T-1", "T-2", "T-3", "T-4"]
+E       AssertionError: assert ['T-2', 'T-1', 'T-4', 'T-3'] == ['T-1', 'T-2', 'T-3', 'T-4']
+E         
+E         At index 0 diff: 'T-2' != 'T-1'
+E         Use -v to get more diff
+
+tests\test_model.py:187: AssertionError
+_____________________ test_last_run_picks_the_newest_log ______________________
+
+tmp_path = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-51/test_last_run_picks_the_newest0')
+
+    def test_last_run_picks_the_newest_log(tmp_path: Path) -> None:
+>       project = model.Project("alpha", make_project(tmp_path, "alpha"))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_model.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_model.py:52: in make_project
+    (path / ".agentic" / "tasks").mkdir()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/PC/AppData/Local/Temp/pytest-of-PC/pytest-51/test_last_run_picks_the_newest0/alpha/.agentic/tasks')
+mode = 511, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] Sistem belirtilen yolu bulamıyor: 'C:\\Users\\PC\\AppData\\Local\\Temp\\pytest-of-PC\\pytest-51\\test_last_run_picks_the_newest0\\alpha\\.agentic\\tasks'
+
+C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\pathlib.py:1116: FileNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/test_app_smoke.py::test_window_groups_tasks_and_shows_the_kit_action
+FAILED tests/test_app_smoke.py::test_waiting_on_me_is_cross_project - Asserti...
+FAILED tests/test_model.py::test_discover_finds_only_projects_sorted - FileNo...
+FAILED tests/test_model.py::test_load_project_parses_the_kit_json - FileNotFo...
+FAILED tests/test_model.py::test_load_project_reports_bad_exit_as_a_warning
+FAILED tests/test_model.py::test_load_project_reports_bad_json_as_a_warning
+FAILED tests/test_model.py::test_load_project_reports_a_timeout_as_a_warning
+FAILED tests/test_model.py::test_one_broken_project_does_not_hide_the_other
+FAILED tests/test_model.py::test_waiting_on_me_is_exactly_the_human_states - ...
+FAILED tests/test_model.py::test_last_run_picks_the_newest_log - FileNotFound...
+10 failed, 2 passed in 1.71s

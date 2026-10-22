@@ -1,0 +1,105 @@
+id: FOUNDATION-03
+kind: task
+title: "ProjectBoard Phase 2: PySide6 read-only board over aiw --json"
+domain: foundation
+status: done
+type: architecture
+stack: desktop-python
+schema_version: 2
+files:
+  - DECISIONS.md
+  - pyproject.toml
+  - ROADMAP.md
+  - src/projectboard/model.py
+  - src/projectboard/app.py
+  - src/projectboard/__main__.py
+  - src/projectboard/spike.py
+  - tests/test_model.py
+  - tests/test_app_smoke.py
+  - tests/test_spike.py
+candidates:
+  - src/projectboard/__init__.py
+  - src/projectboard/spike.py
+  - tests/test_spike.py
+contract_files: []
+architecture_change: true
+cross_domain: false
+api_change: false
+confidence: 0.85
+related_task: null
+attempt_count: 2
+verify_cycles: 6
+tier: T2
+model: null
+escalation_history: []
+created: "2026-10-21T00:22:32"
+updated: "2026-10-21T01:36:17"
+quota_cost: 0
+spec_hash: b76ddb1dfaf74846
+artifact: user_visible
+artifact_files:
+  DECISIONS.md: docs
+  pyproject.toml: infra
+  ROADMAP.md: docs
+  src/projectboard/model.py: infra
+  src/projectboard/app.py: infra
+  src/projectboard/__main__.py: infra
+  src/projectboard/spike.py: infra
+  tests/test_model.py: test
+  tests/test_app_smoke.py: test
+  tests/test_spike.py: test
+artifact_source: "files:"
+gates:
+  spec_approval: human
+  post_build: human
+  v4: human
+  close: human
+gate_reason: "artifact=user_visible: only a human can see the rendered result (raised by SPEC: Artifact: user-visible)"
+gate_origin: approval
+gates_frozen_at: "2026-10-21T00:24:42"
+spec_hash_at_approval: b76ddb1dfaf74846
+approved_at: "2026-10-21T00:24:42"
+previous_status: in_review
+scope_base:
+  at: "2026-10-21T00:41:07"
+  dirty:
+    - .opencode/opencode.jsonc
+    - AGENTS.md
+    - BRIEF.md
+    - DECISIONS.md
+    - PROJECT_RULES.md
+    - ROADMAP.md
+    - docs/domains/README.md
+    - docs/domains/foundation.md
+    - pyproject.toml
+    - src/projectboard/__init__.py
+    - src/projectboard/__pycache__/__init__.cpython-311.pyc
+    - src/projectboard/__pycache__/spike.cpython-311.pyc
+    - src/projectboard/spike.py
+    - tests/__pycache__/test_spike.cpython-311-pytest-9.1.1.pyc
+    - tests/test_spike.py
+last_run:
+  path: .agentic/runs/FOUNDATION-03-20261021-010628.log
+  result: green
+  full: true
+  tiers:
+    v0: PASS
+    v1: PASS
+    v2: PASS
+  at: "2026-10-21T01:06:30"
+verifier_verdict:
+  verdict: pass
+  blockers: 0
+  major: 0
+  minor: 4
+  criteria_met: 12
+  criteria_total: 12
+  run: .agentic/runs/FOUNDATION-03-20261021-010628.log
+  at: "2026-10-21T01:09:24"
+  note: All four claimed fixes landed (verified in files); V0-V2 green, 13 tests. Runtime entry-point and criterion-9 hash session not executable this round (shell permission-blocked for python); they remain V4 steps 1 and 5 for the human. 4 minors recorded, none blocking.
+human_acceptance:
+  at: "2026-10-21T01:36:13"
+  note: "V4: python -m projectboard --root C:\Users\PC\Documents\ARCA9_Projects launches; 2 projects, 10 tasks; inbox and copy verified; .agentic hashes unchanged"
+  evidence: ""
+  by: human
+closed_by: "human:close"

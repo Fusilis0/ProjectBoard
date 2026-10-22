@@ -1,0 +1,99 @@
+id: FOUNDATION-05
+kind: task
+title: Detail pane loads off the GUI thread with a refresh-scoped cache so selecting a task never freezes
+domain: foundation
+status: done
+type: normal
+stack: desktop-python
+schema_version: 2
+files:
+  - src/projectboard/model.py
+  - src/projectboard/app.py
+  - tests/test_model.py
+  - tests/test_app_smoke.py
+candidates: []
+contract_files: []
+architecture_change: false
+cross_domain: false
+api_change: false
+confidence: 0.65
+related_task: null
+attempt_count: 0
+verify_cycles: 6
+tier: T1
+model: null
+escalation_history: []
+created: "2026-10-21T14:41:04"
+updated: "2026-10-22T03:26:24"
+quota_cost: 0
+spec_hash: 422896d0cff9d5ed
+artifact: user_visible
+artifact_files:
+  src/projectboard/model.py: infra
+  src/projectboard/app.py: infra
+  tests/test_model.py: test
+  tests/test_app_smoke.py: test
+artifact_source: "files:"
+gates:
+  spec_approval: human
+  post_build: human
+  v4: human
+  close: human
+gate_reason: "artifact=user_visible: only a human can see the rendered result (raised by SPEC: Artifact: user-visible)"
+gate_origin: approval
+gates_frozen_at: "2026-10-21T16:37:17"
+spec_hash_at_approval: 422896d0cff9d5ed
+approved_at: "2026-10-21T16:37:17"
+previous_status: in_review
+last_run:
+  path: .agentic/runs/FOUNDATION-05-20261022-031520.log
+  result: green
+  full: true
+  tiers:
+    v0: PASS
+    v1: PASS
+    v2: PASS
+  at: "2026-10-22T03:15:23"
+verifier_verdict:
+  verdict: pass
+  blockers: 0
+  major: 0
+  minor: 3
+  criteria_met: 12
+  criteria_total: 12
+  run: .agentic/runs/FOUNDATION-05-20261022-031520.log
+  at: "2026-10-22T03:19:57"
+  note: "Strict _apply_detail + _reconcile_selection closes the round-2 strand; no sequence I traced strands the pane or mislabels a result; 3 minors: Q4 test-file length deferred, _build length pre-existing, cross-project same-id restore ambiguity."
+scope_base:
+  at: "2026-10-21T22:47:52"
+  dirty:
+    - .opencode/opencode.jsonc
+    - AGENTS.md
+    - BRIEF.md
+    - DECISIONS.md
+    - PROJECT_RULES.md
+    - ROADMAP.md
+    - docs/design/README.md
+    - docs/domains/README.md
+    - docs/domains/foundation.md
+    - pyproject.toml
+    - src/projectboard/__init__.py
+    - src/projectboard/__main__.py
+    - src/projectboard/__pycache__/__init__.cpython-311.pyc
+    - src/projectboard/__pycache__/__main__.cpython-311.pyc
+    - src/projectboard/__pycache__/app.cpython-311.pyc
+    - src/projectboard/__pycache__/model.cpython-311.pyc
+    - src/projectboard/__pycache__/spike.cpython-311.pyc
+    - src/projectboard/app.py
+    - src/projectboard/model.py
+    - tests/__pycache__/test_app_smoke.cpython-311-pytest-9.1.1.pyc
+    - tests/__pycache__/test_model.cpython-311-pytest-9.1.1.pyc
+    - tests/__pycache__/test_spike.cpython-311-pytest-9.1.1.pyc
+    - tests/test_app_smoke.py
+    - tests/test_model.py
+human_acceptance:
+  at: "2026-10-22T03:26:23"
+  note: all looking good bro. you can close it. good job.
+  evidence: ""
+  by: human (chat)
+closed_by: worker (aiw done)

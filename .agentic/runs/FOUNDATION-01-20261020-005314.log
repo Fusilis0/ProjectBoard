@@ -1,0 +1,18 @@
+# verify FOUNDATION-01 @ 2026-10-20T00:53:14
+# tiers: v0, v1, v2
+# changes: .agentic/, .opencode/, AGENTS.md, BRIEF.md, DECISIONS.md, PROJECT_RULES.md, ROADMAP.md, docs/, pyproject.toml, src/, tests/
+
+
+===== v0 (format / lint) exit=0 =====
+$ python -m ruff check . && python -m ruff format --check .
+All checks passed!
+13 files already formatted
+
+===== v1 (build / typecheck) exit=0 =====
+$ python -m mypy src
+Success: no issues found in 2 source files
+
+===== v2 (unit tests) exit=0 =====
+$ python -m pytest -q
+...................                                                      [100%]
+19 passed in 0.34s

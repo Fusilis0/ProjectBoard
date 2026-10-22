@@ -1,0 +1,38 @@
+# ProjectBoard - a read-only desktop board over the agentic workflow state of local projects.
+# The only runtime dependency is the GUI stack, recorded in DECISIONS.md (P1, P3).
+# These settings are what let V0/V1/V2 resolve the src/ layout from the repo root.
+
+[project]
+name = "projectboard"
+version = "0.1.0"
+description = "Read-only desktop board over the agentic workflow state of local projects."
+requires-python = ">=3.11"
+dependencies = ["PySide6==6.12.0"]
+
+# A src layout needs a build backend so `pip install -e .` makes `python -m projectboard`
+# work from the repo root, as the SPEC's V4 step 1 runs it.
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+mypy_path = "src"
+python_version = "3.11"
+strict = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

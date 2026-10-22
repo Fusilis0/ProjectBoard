@@ -1,0 +1,89 @@
+id: FOUNDATION-02
+kind: task
+title: "Docs cleanup: replace kit template text in AGENTS/PROJECT_RULES/ROADMAP/DECISIONS and record the Phase 0 verdict (GUI earned) plus the pending work"
+domain: foundation
+status: done
+type: normal
+stack: desktop-python
+schema_version: 2
+files:
+  - AGENTS.md
+  - PROJECT_RULES.md
+  - ROADMAP.md
+  - DECISIONS.md
+  - docs/domains/foundation.md
+candidates:
+  - src/projectboard/spike.py
+contract_files: []
+architecture_change: false
+cross_domain: false
+api_change: false
+confidence: 0.85
+related_task: null
+attempt_count: 0
+verify_cycles: 5
+tier: T1
+model: null
+escalation_history: []
+created: "2026-10-20T19:25:23"
+updated: "2026-10-21T00:19:40"
+quota_cost: 0
+spec_hash: 8240b90092b888e4
+artifact: docs
+artifact_files:
+  AGENTS.md: docs
+  PROJECT_RULES.md: docs
+  ROADMAP.md: docs
+  DECISIONS.md: docs
+  docs/domains/foundation.md: docs
+artifact_source: "files:"
+gates:
+  spec_approval: human
+  post_build: auto
+  v4: not_applicable
+  close: auto
+gate_reason: "artifact=docs: the human decision is the SPEC (approved before the build); post-build conformance is machine + verifier evidence"
+gate_origin: approval
+gates_frozen_at: "2026-10-20T21:49:52"
+spec_hash_at_approval: 8240b90092b888e4
+approved_at: "2026-10-20T21:49:52"
+previous_status: in_review
+last_run:
+  path: .agentic/runs/FOUNDATION-02-20261021-000734.log
+  result: green
+  full: true
+  tiers:
+    v0: PASS
+    v1: PASS
+    v2: PASS
+  at: "2026-10-21T00:07:35"
+verifier_verdict:
+  verdict: pass
+  blockers: 0
+  major: 0
+  minor: 3
+  criteria_met: 7
+  criteria_total: 7
+  run: .agentic/runs/FOUNDATION-02-20261021-000734.log
+  at: "2026-10-21T00:12:09"
+  note: "Re-verified full ledger: 7x2026-10-19 + 1x2026-10-20 entries; restored 'Stack for the board' entry byte-identical to F01 CTX snapshot except Status line superseded-by; httpOnly example gone; other snapshot-diffable entries verbatim-unchanged; 41 rule IDs; no AUTH-/EDIT tokens; domain doc 20 lines; scope clean; V0-V2 green, 21 passed. Minors: unverifiable git baseline (no commits), Phase-3 write-path wording lives in ledger+domain doc not PROJECT_RULES A1/A3, ROADMAP In-flight is transient state."
+scope_base:
+  at: "2026-10-21T00:06:55"
+  dirty:
+    - .opencode/opencode.jsonc
+    - AGENTS.md
+    - BRIEF.md
+    - DECISIONS.md
+    - PROJECT_RULES.md
+    - ROADMAP.md
+    - docs/domains/README.md
+    - docs/domains/foundation.md
+    - pyproject.toml
+    - src/projectboard/__init__.py
+    - src/projectboard/__pycache__/__init__.cpython-311.pyc
+    - src/projectboard/__pycache__/spike.cpython-311.pyc
+    - src/projectboard/spike.py
+    - tests/__pycache__/test_spike.cpython-311-pytest-9.1.1.pyc
+    - tests/test_spike.py
+closed_by: "aiw:auto"
+auto_advanced_at: "2026-10-21T00:19:40"

@@ -1,0 +1,50 @@
+id: FOUNDATION-07
+kind: task
+title: "Accept: record V4 acceptance from the board with a human-written note"
+domain: foundation
+status: abandoned
+type: normal
+stack: desktop-python
+schema_version: 2
+files:
+  - src/projectboard/actions.py
+  - src/projectboard/dialogs.py
+  - src/projectboard/app.py
+  - tests/test_actions.py
+  - tests/test_dialogs.py
+  - tests/test_app_actions.py
+candidates: []
+contract_files: []
+architecture_change: false
+cross_domain: false
+api_change: false
+confidence: 0.65
+related_task: null
+attempt_count: 0
+verify_cycles: 0
+tier: T1
+model: null
+escalation_history: []
+created: "2026-10-21T14:41:10"
+updated: "2026-10-21T22:47:52"
+quota_cost: 0
+spec_hash: f519969d7a9c96f5
+previous_status: draft
+artifact: user_visible
+artifact_files:
+  src/projectboard/actions.py: infra
+  src/projectboard/dialogs.py: infra
+  src/projectboard/app.py: infra
+  tests/test_actions.py: test
+  tests/test_dialogs.py: test
+  tests/test_app_actions.py: test
+artifact_source: "files:"
+gates:
+  spec_approval: human
+  post_build: human
+  v4: human
+  close: human
+gate_reason: "artifact=user_visible: only a human can see the rendered result (raised by SPEC: Artifact: user-visible)"
+gate_origin: migrated
+gates_frozen_at: "2026-10-21T22:47:52"
+spec_hash_at_approval: f519969d7a9c96f5
