@@ -1,0 +1,64 @@
+id: COCKPIT-02
+kind: task
+title: Build the local OpenCode chat client
+domain: cockpit
+status: done
+type: normal
+stack: desktop-python
+schema_version: 2
+files:
+  - src/projectboard/control.py
+  - tests/test_control.py
+candidates: []
+contract_files: []
+architecture_change: false
+cross_domain: false
+api_change: false
+confidence: 0.85
+related_task: null
+attempt_count: 0
+verify_cycles: 1
+tier: T1
+model: null
+escalation_history: []
+created: "2026-11-29T21:01:40"
+updated: "2026-11-29T23:50:33"
+quota_cost: 0
+spec_hash: 39eca27aad6dc439
+artifact: infra
+artifact_files:
+  src/projectboard/control.py: infra
+  tests/test_control.py: test
+artifact_source: "files:"
+gates:
+  spec_approval: human
+  post_build: auto
+  v4: not_applicable
+  close: auto
+gate_reason: "artifact=infra: the human decision is the SPEC (approved before the build); post-build conformance is machine + verifier evidence"
+gate_origin: approval
+gates_frozen_at: "2026-11-29T23:04:54"
+spec_hash_at_approval: 39eca27aad6dc439
+approved_at: "2026-11-29T23:04:54"
+previous_status: in_review
+last_run:
+  path: .agentic/runs/COCKPIT-02-20261129-230455.log
+  result: green
+  full: true
+  tiers:
+    v0: PASS
+    v1: PASS
+    v2: PASS
+  at: "2026-11-29T23:04:58"
+verifier_verdict:
+  verdict: pass
+  blockers: 0
+  major: 0
+  minor: 1
+  criteria_met: 8
+  criteria_total: 8
+  run: .agentic/runs/COCKPIT-02-20261129-230455.log
+  at: "2026-11-29T23:45:29"
+  note: "Q4 line-count: control.py is 454 lines (limit 400); minor only, matches existing app.py precedent"
+closed_by: "aiw:auto"
+auto_advanced_at: "2026-11-29T23:50:33"

@@ -1,0 +1,18 @@
+# verify COCKPIT-02 @ 2026-11-29T23:04:55
+# tiers: v0, v1, v2
+# changes: .agentic/tasks/COCKPIT-02/CONTEXT.md, .agentic/tasks/COCKPIT-02/EVIDENCE.md, .agentic/tasks/COCKPIT-02/LOG.md, .agentic/tasks/COCKPIT-02/SPEC.md, .agentic/tasks/COCKPIT-02/TASK.yaml, .agentic/tasks/COCKPIT-02/transitions.jsonl, .agentic/tasks/COCKPIT-03/CONTEXT.md, .agentic/tasks/COCKPIT-03/EVIDENCE.md, .agentic/tasks/COCKPIT-03/LOG.md, .agentic/tasks/COCKPIT-03/SPEC.md, .agentic/tasks/COCKPIT-03/TASK.yaml, .agentic/tasks/COCKPIT-03/transitions.jsonl, .agentic/tasks/CONFIG-01/CONTEXT.md, .agentic/tasks/CONFIG-01/EVIDENCE.md, .agentic/tasks/CONFIG-01/LOG.md, .agentic/tasks/CONFIG-01/SPEC.md, .agentic/tasks/CONFIG-01/TASK.yaml, .agentic/tasks/CONFIG-01/transitions.jsonl, src/projectboard/control.py, tests/test_control.py
+
+
+===== v0 (format / lint) exit=0 =====
+$ python -m ruff check . && python -m ruff format --check .
+All checks passed!
+83 files already formatted
+
+===== v1 (build / typecheck) exit=0 =====
+$ python -m mypy src
+Success: no issues found in 5 source files
+
+===== v2 (unit tests) exit=0 =====
+$ python -m pytest -q
+..........................................................               [100%]
+58 passed in 2.22s
