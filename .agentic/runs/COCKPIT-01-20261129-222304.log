@@ -1,0 +1,18 @@
+# verify COCKPIT-01 @ 2026-11-29T22:23:04
+# tiers: v0, v1, v2
+# changes: .agentic/quota.log, .opencode/opencode.jsonc, AGENTS.md, DECISIONS.md, PROJECT_RULES.md, ROADMAP.md, .agentic/runs/COCKPIT-01-20261129-214224.log, .agentic/tasks/COCKPIT-01/CONTEXT.md, .agentic/tasks/COCKPIT-01/EVIDENCE.md, .agentic/tasks/COCKPIT-01/LOG.md, .agentic/tasks/COCKPIT-01/SPEC.md, .agentic/tasks/COCKPIT-01/TASK.yaml, .agentic/tasks/COCKPIT-01/transitions.jsonl, .agentic/tasks/COCKPIT-02/CONTEXT.md, .agentic/tasks/COCKPIT-02/EVIDENCE.md, .agentic/tasks/COCKPIT-02/LOG.md, .agentic/tasks/COCKPIT-02/SPEC.md, .agentic/tasks/COCKPIT-02/TASK.yaml, .agentic/tasks/COCKPIT-02/transitions.jsonl, .agentic/tasks/COCKPIT-03/CONTEXT.md, .agentic/tasks/COCKPIT-03/EVIDENCE.md, .agentic/tasks/COCKPIT-03/LOG.md, .agentic/tasks/COCKPIT-03/SPEC.md, .agentic/tasks/COCKPIT-03/TASK.yaml, .agentic/tasks/COCKPIT-03/transitions.jsonl, docs/design/cockpit.md, docs/domains/cockpit.md
+
+
+===== v0 (format / lint) exit=0 =====
+$ python -m ruff check . && python -m ruff format --check .
+All checks passed!
+77 files already formatted
+
+===== v1 (build / typecheck) exit=0 =====
+$ python -m mypy src
+Success: no issues found in 4 source files
+
+===== v2 (unit tests) exit=0 =====
+$ python -m pytest -q
+....................................                                     [100%]
+36 passed in 1.84s

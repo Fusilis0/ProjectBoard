@@ -3,24 +3,25 @@
 Invariants for this project. `aiw ctx` includes this file in every `CONTEXT.md`. Rules are cited by
 ID (e.g. `A1`) in SPECs, reviews and escalations. Breaking a rule requires a `DECISIONS.md` entry.
 
-ProjectBoard is a local, read-only desktop dashboard over the `.agentic/` state of this and sibling
-projects, written in Python (ruff / mypy / pytest). It must never write project state, run the
-pipeline on the human's behalf, or turn a human gate into a click.
+ProjectBoard is a local desktop board over the `.agentic/` state of this and sibling projects,
+written in Python (ruff / mypy / pytest). It is read-only over project state and adds one local
+OpenCode chat surface for prompts, session status, agent questions and Worker/Designer choice. It
+must never write project state, run an `aiw` write command, or turn a human gate into a click.
 
 ---
 
 ## Scope
 
-- **S1.** Work only on what is in `src/**` and `tests/**`. Rationale: the source tree is the only place a reviewer can see.
+- **S1.** Work only on `src/**`, `tests/**`, and the docs named in the task's `files:`. Rationale: the task's file list is the reviewer's scope; docs in it are part of the deliverable.
 - **S2.** Do not add features that no SPEC asked for. Rationale: unrequested work has no acceptance criteria, so it cannot be verified.
-- **S3.** Anything touching `aiw` (the kit's CLI), another project's files, or any irreversible action (a write, a migration, a deploy) is human-only. Rationale: it cannot be undone and cannot be verified by the agent.
+- **S3.** Anything touching `aiw` (the kit's CLI), another project's files, or any irreversible action (a write, a migration, a deploy) is human-only. Rationale: it cannot be undone and cannot be verified by the agent. The local chat client is not an `aiw` action: it sends prompts and answers forms to the local OpenCode service, and that boundary is C2 in `docs/domains/cockpit.md`.
 - **S4.** One task in flight. Rationale: parallel work multiplies context reload cost (WIP = 1).
 - **S5.** Out-of-scope intuition goes to `ROADMAP.md`, not into the diff. Rationale: captured ideas survive; drive-by edits do not.
 
 ## Architecture rules
 
 - **A1.** `CONTRACT_FILES` — the kit's `--json` output schema (owned in the kit, not here) and the board's read-model types once they exist — are contracts. Changing one requires `type: contract` and a decision entry. Rationale: every caller is affected, so the change is design, not implementation.
-- **A2.** Dependencies point inward: `view → read model → kit --json`. View code renders a read model and never reads workflow files itself. Rationale: reversing the arrows couples the editable layer to the generated/unstable one.
+- **A2.** Dependencies point inward: `view → read model → kit --json`, and `view → cockpit → control → local OpenCode API`. View code renders a read model and never reads workflow files itself. `control` is Qt-free and never touches `.agentic/`. Rationale: reversing the arrows couples the editable layer to the generated/unstable one.
 - **A3.** No business logic in `views or widgets`: parsing, ordering and "what is next" belong to the read model or the kit. Rationale: it becomes untestable at V2.
 - **A4.** New subsystem or cross-domain change → the designer first. Rationale: decomposition is design work the worker cannot do.
 - **A5.** Never edit generated, vendored or binary files (`.agentic/runs/**`, `CONTEXT.md`, `HANDOFF.md`, `EVIDENCE.md`, `.venv/**`, `__pycache__/**`, `dist/**`). Rationale: the pipeline cannot attribute the failure and the next build overwrites it.
@@ -38,7 +39,7 @@ pipeline on the human's behalf, or turn a human gate into a click.
 ## Data & secrets
 
 - **D1.** No secret, key, token or password in source, tests, fixtures or logs. Rationale: git history is forever.
-- **D2.** Secrets, if any ever exist, come from `environment variables injected at runtime`; the project root comes from configuration or the command line, never from source. Rationale: rotation must not require a code change.
+- **D2.** Secrets come from runtime sources only: environment variables, or the local OpenCode service file (`~/.local/state/opencode/service.json`, fallback `~/.config/opencode/service.json`). The project root comes from configuration or the command line, never from source. Rationale: rotation must not require a code change.
 - **D3.** `Project data — task titles, log lines, and paths from other projects` is never logged or sent anywhere. Rationale: logs are the least-protected copy of your data.
 - **D4.** Schema changes are migrations, and migrations are human-only. Rationale: data loss is irreversible.
 - **D5.** Test data is synthetic. Rationale: production data in a dev database is a breach waiting to happen.
