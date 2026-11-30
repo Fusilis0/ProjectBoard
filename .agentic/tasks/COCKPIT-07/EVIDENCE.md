@@ -5,27 +5,19 @@
 
 | field | value |
 |---|---|
-| event | verifier verdict: pass |
-| actor | verifier |
-| status | in_review |
+| event | in_review -> done (human accepted) |
+| actor | worker |
+| status | done |
 | artifact | user_visible — user-visible behaviour (UI, CLI, rendered output) |
 | gate on close | human |
 | gate reason | artifact=user_visible: only a human can see the rendered result (raised by SPEC: Artifact: user-visible) |
-| files | 5 planned · 5 changed in scope · 6 outside |
+| files | 5 planned · 0 changed in scope · 0 outside |
 | tiers | V0=PASS V1=PASS V2=PASS |
 | run log | .agentic/runs/COCKPIT-07-20261130-134956.log |
 | verifier | pass · 0 blocker · 0 major · 0 minor · criteria 11/11 |
 | criteria | 11/12 met |
-| human acceptance | PENDING |
-| note | cycle 2 pass: pane moved between the task line and the prompt (criterion 1); clear on key mismatch; middle scroll kept; other-session results dropped. Criterion 12 (human look) is pending. |
-
-## Scope violations
-- `.opencode/opencode.jsonc`
-- `docs/design/cockpit.md`
-- `src/projectboard/control.py`
-- `tests/test_control.py`
-- `src/projectboard/transcript.py`
-- `tests/test_transcript.py`
+| human acceptance | 2026-11-30T15:46:21 — ok good |
+| note | ok good |
 
 ## Next
-ask the human to look, then aiw done COCKPIT-07 --said "<their own words>"
+nothing - take the next item from ROADMAP.md

@@ -5,19 +5,19 @@
 
 | field | value |
 |---|---|
-| event | verifier verdict: pass |
-| actor | verifier |
-| status | in_review |
+| event | status in_review -> abandoned |
+| actor | agent |
+| status | abandoned |
 | artifact | unknown — unclassified (conservative: human gate) |
 | gate on close | human |
 | gate reason | artifact=unknown: unclassified files keep the human gate (conservative default) |
-| files | 1 planned · 1 changed in scope · 0 outside |
+| files | 1 planned · 0 changed in scope · 0 outside |
 | tiers | V0=PASS V1=PASS V2=PASS |
 | run log | .agentic/runs/CONFIG-01-20261130-111238.log |
 | verifier | pass · 0 blocker · 0 major · 0 minor · criteria 7/7 |
 | criteria | 7/7 met |
 | human acceptance | PENDING |
-| note | models valid, deny present, only config changed; human V4 pending |
+| note | model choices superseded by CONFIG-02; the external_directory deny is in the current config |
 
 ## Next
-ask the human to look, then aiw done CONFIG-01 --said "<their own words>"
+nothing - take the next item from ROADMAP.md

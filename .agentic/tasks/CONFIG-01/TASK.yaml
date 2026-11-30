@@ -2,7 +2,7 @@ id: CONFIG-01
 kind: fix
 title: Align the ProjectBoard agent models with the live OpenCode catalog
 domain: config
-status: in_review
+status: abandoned
 type: trivial
 stack: desktop-python
 schema_version: 2
@@ -26,7 +26,7 @@ tier: T0
 model: null
 escalation_history: []
 created: "2026-11-29T22:52:15"
-updated: "2026-11-30T11:42:29"
+updated: "2026-11-30T15:46:22"
 quota_cost: 0
 spec_hash: f78d8b54a06405cb
 artifact: unknown
@@ -43,7 +43,7 @@ gate_origin: approval
 gates_frozen_at: "2026-11-30T11:07:32"
 spec_hash_at_approval: f78d8b54a06405cb
 approved_at: "2026-11-30T11:07:32"
-previous_status: approved
+previous_status: in_review
 last_run:
   path: .agentic/runs/CONFIG-01-20261130-111238.log
   result: green
