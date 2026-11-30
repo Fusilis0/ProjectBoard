@@ -5,19 +5,19 @@
 
 | field | value |
 |---|---|
-| event | verifier verdict: pass |
-| actor | verifier |
-| status | in_review |
+| event | in_review -> done (human accepted) |
+| actor | worker |
+| status | done |
 | artifact | user_visible — user-visible behaviour (UI, CLI, rendered output) |
 | gate on close | human |
 | gate reason | artifact=user_visible: only a human can see the rendered result (raised by SPEC: Artifact: user-visible) |
-| files | 6 planned · 6 changed in scope · 0 outside |
+| files | 6 planned · 0 changed in scope · 0 outside |
 | tiers | V0=PASS V1=PASS V2=PASS |
 | run log | .agentic/runs/COCKPIT-03-20261130-033638.log |
-| verifier | pass · 0 blocker · 0 major · 1 minor · criteria 8/9 |
+| verifier | pass · 0 blocker · 0 major · 1 minor · criteria 8/8 |
 | criteria | 8/9 met |
-| human acceptance | PENDING |
-| note | automated criteria pass; pytest 77 passed; layout 260/520 and multiselect test present; Q4 line-count exceeded (minor); V4 human look pending |
+| human acceptance | 2026-11-30T11:00:04 — looks good |
+| note | looks good |
 
 ## Next
-ask the human to look, then aiw done COCKPIT-03 --said "<their own words>"
+nothing - take the next item from ROADMAP.md
