@@ -7,7 +7,9 @@ Designer. It is not a workflow operator.
 ## Invariants
 
 - **C1 — Read-only over project state.** The cockpit never writes `.agentic/`, a task, a run log, or
-  another project's files. The kit and the agent remain the only writers.
+  another project's files. The kit and the agent remain the only writers. One exception: the Models
+  dialog may write the six agents' `model` strings in the project's `.opencode/opencode.jsonc`, on an
+  explicit click, validated before and after (PROJECT_RULES S6, DECISIONS 2026-11-30).
 - **C2 — No `aiw` write commands.** The cockpit never runs `aiw verify`, `done`, `verdict`, `accept`,
   `close`, `advance`, `status`, or `sync`. It may read the board through the existing
   `aiw ... --json` read model.

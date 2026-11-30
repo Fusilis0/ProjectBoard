@@ -41,6 +41,7 @@ from projectboard.model import (
     group_by_status,
     waiting_on_me,
 )
+from projectboard.models_dialog import ModelsDialog
 
 PROJECT_COLUMNS = ("ID", "Status", "Waiting on", "Title")
 INBOX_COLUMNS = ("Project", "ID", "Status", "Waiting on")
@@ -301,6 +302,12 @@ class MainWindow(QMainWindow):
         self.refresh_button = QPushButton("Refresh")
         self.refresh_button.clicked.connect(self._refresh)
         top.addWidget(self.refresh_button)
+        self.models_button = QPushButton("Models...")
+        self.models_button.setToolTip(
+            "Choose each agent's model and see its price; saves to this project's OpenCode config."
+        )
+        self.models_button.clicked.connect(self._open_models)
+        top.addWidget(self.models_button)
         self.status_label = QLabel("")
         self.status_label.setObjectName("status")
         top.addWidget(self.status_label)
@@ -395,6 +402,14 @@ class MainWindow(QMainWindow):
         self._update_status()
         self._restore_place(project_name, task_id)
         self.cockpit.refresh_context()
+
+    def _open_models(self) -> None:
+        project = self._selected_project()
+        if project is None:
+            self.status_label.setText("Select a project first.")
+            return
+        dialog = ModelsDialog(project.name, project.path, self.control, parent=self)
+        dialog.exec()
 
     def _update_status(self) -> None:
         stamp = datetime.now().strftime(CLOCK_FORMAT)

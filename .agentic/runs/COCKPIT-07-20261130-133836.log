@@ -1,0 +1,19 @@
+# verify COCKPIT-07 @ 2026-11-30T13:38:36
+# tiers: v0, v1, v2
+# changes: .agentic/quota.log, .opencode/opencode.jsonc, README.md, docs/design/cockpit.md, src/projectboard/cockpit.py, src/projectboard/control.py, tests/test_cockpit.py, tests/test_control.py, .agentic/runs/COCKPIT-04-20261130-125524.log, .agentic/runs/COCKPIT-04-20261130-130959.log, .agentic/runs/COCKPIT-04-20261130-131958.log, .agentic/runs/COCKPIT-06-20261130-132955.log, .agentic/runs/CONFIG-01-20261130-111238.log, .agentic/tasks/COCKPIT-04/CONTEXT.md, .agentic/tasks/COCKPIT-04/EVIDENCE.md, .agentic/tasks/COCKPIT-04/LOG.md, .agentic/tasks/COCKPIT-04/SPEC.md, .agentic/tasks/COCKPIT-04/TASK.yaml, .agentic/tasks/COCKPIT-04/transitions.jsonl, .agentic/tasks/COCKPIT-05/CONTEXT.md, .agentic/tasks/COCKPIT-05/EVIDENCE.md, .agentic/tasks/COCKPIT-05/LOG.md, .agentic/tasks/COCKPIT-05/SPEC.md, .agentic/tasks/COCKPIT-05/TASK.yaml, .agentic/tasks/COCKPIT-05/transitions.jsonl, .agentic/tasks/COCKPIT-06/CONTEXT.md, .agentic/tasks/COCKPIT-06/EVIDENCE.md, .agentic/tasks/COCKPIT-06/LOG.md, .agentic/tasks/COCKPIT-06/SPEC.md, .agentic/tasks/COCKPIT-06/TASK.yaml, .agentic/tasks/COCKPIT-06/transitions.jsonl, .agentic/tasks/COCKPIT-07/CONTEXT.md, .agentic/tasks/COCKPIT-07/EVIDENCE.md, .agentic/tasks/COCKPIT-07/LOG.md, .agentic/tasks/COCKPIT-07/SPEC.md, .agentic/tasks/COCKPIT-07/TASK.yaml, .agentic/tasks/COCKPIT-07/transitions.jsonl, .agentic/tasks/CONFIG-01/CONTEXT.md, .agentic/tasks/CONFIG-01/EVIDENCE.md, .agentic/tasks/CONFIG-01/LOG.md, .agentic/tasks/CONFIG-01/SPEC.md, .agentic/tasks/CONFIG-01/TASK.yaml, .agentic/tasks/CONFIG-01/transitions.jsonl, src/projectboard/transcript.py, src/projectboard/transcript_pane.py, tests/test_transcript.py, tests/test_transcript_pane.py
+
+
+===== v0 (format / lint) exit=0 =====
+$ python -m ruff check . && python -m ruff format --check .
+All checks passed!
+105 files already formatted
+
+===== v1 (build / typecheck) exit=0 =====
+$ python -m mypy src
+Success: no issues found in 8 source files
+
+===== v2 (unit tests) exit=0 =====
+$ python -m pytest -q
+........................................................................ [ 66%]
+.....................................                                    [100%]
+109 passed in 2.50s

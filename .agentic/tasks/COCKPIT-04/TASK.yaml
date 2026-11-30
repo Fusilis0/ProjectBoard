@@ -1,0 +1,62 @@
+id: COCKPIT-04
+kind: fix
+title: "Fix: the Chat tab loads the model list for the selected role when a session is found or the role changes"
+domain: cockpit
+status: needs_design
+type: normal
+stack: desktop-python
+schema_version: 2
+files:
+  - src/projectboard/cockpit.py
+  - tests/test_cockpit.py
+candidates: []
+contract_files: []
+architecture_change: false
+cross_domain: false
+api_change: false
+confidence: 0.65
+related_task: null
+attempt_count: 0
+verify_cycles: 3
+tier: T1
+model: null
+escalation_history: []
+created: "2026-11-30T12:53:31"
+updated: "2026-11-30T13:28:08"
+quota_cost: 0
+spec_hash: b884614ce8787109
+artifact: user_visible
+artifact_files:
+  src/projectboard/cockpit.py: infra
+  tests/test_cockpit.py: test
+artifact_source: "files:"
+gates:
+  spec_approval: human
+  post_build: human
+  v4: human
+  close: human
+gate_reason: "artifact=user_visible: only a human can see the rendered result (raised by SPEC: Artifact: user-visible)"
+gate_origin: approval
+gates_frozen_at: "2026-11-30T12:54:03"
+spec_hash_at_approval: b884614ce8787109
+approved_at: "2026-11-30T12:54:03"
+previous_status: in_review
+last_run:
+  path: .agentic/runs/COCKPIT-04-20261130-131958.log
+  result: green
+  full: true
+  tiers:
+    v0: PASS
+    v1: PASS
+    v2: PASS
+  at: "2026-11-30T13:20:02"
+verifier_verdict:
+  verdict: fail
+  blockers: 1
+  major: 1
+  minor: 0
+  criteria_met: 7
+  criteria_total: 8
+  run: .agentic/runs/COCKPIT-04-20261130-131958.log
+  at: "2026-11-30T13:28:08"
+  note: "cycle 3 review: (blocker) a project switch keeps the previous project's models in the box until a role change, and stays if the new catalog fails; (major) Start / resume does not retry a failed catalog. Tests pass; the project-switch test misses the blocker because it changes role."

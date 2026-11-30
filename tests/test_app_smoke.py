@@ -589,3 +589,34 @@ def test_the_window_has_a_chat_tab_and_disables_it_without_a_control(
     assert window.cockpit.prompt.isEnabled() is False
     assert "off" in window.cockpit.state_label.text().lower()
     window.close()
+
+
+def test_the_models_button_says_so_without_a_project(app: QApplication) -> None:
+    window = MainWindow(FakeBoard([], {}), refresh=False)
+
+    window.models_button.click()
+
+    assert window.models_button.text() == "Models..."
+    assert window.status_label.text() == "Select a project first."
+    window.close()
+
+
+def test_the_models_button_opens_the_dialog_for_the_selected_project(
+    app: QApplication, board: FakeBoard, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    opened: list[tuple[str, Path]] = []
+
+    class RecordingDialog:
+        def __init__(self, name: str, root: Path, control: object, parent: object = None) -> None:
+            opened.append((name, root))
+
+        def exec(self) -> int:
+            return 0
+
+    monkeypatch.setattr(app_module, "ModelsDialog", RecordingDialog)
+    window = MainWindow(board, refresh=False)
+
+    window.models_button.click()
+
+    assert opened == [("alpha", Path("alpha"))]
+    window.close()

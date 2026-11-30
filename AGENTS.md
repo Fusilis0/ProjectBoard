@@ -54,7 +54,9 @@ docs/domains/       what each area is and its invariants
 
 1. **Read-only over `.agentic/`, always.** The board never writes, moves, closes, accepts or verifies
    another project's state. It may act as a chat client to the local OpenCode service (sessions, prompts,
-   forms, agent/model, interrupt); that is chat state, not project state.
+   forms, agent/model, interrupt); that is chat state, not project state. The one config write is the Models
+   dialog's change to the six agents' model strings in the project's `.opencode/opencode.jsonc`, on an explicit
+   click, validated before and after (PROJECT_RULES S6, DECISIONS 2026-11-30); it never writes `.agentic/`.
 2. **It never turns a human decision into a click.** It may show what to look at and what is waiting, and it
    may prefill a prompt. The human still says "looks good" or "change this" in chat; the board never records
    `aiw done --said`.

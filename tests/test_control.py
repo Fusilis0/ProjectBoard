@@ -17,6 +17,7 @@ from typing import Any
 import pytest
 
 from projectboard import control
+from projectboard.transcript import TranscriptItem
 
 SERVICE_PASSWORD = "test-password"
 DIRECTORY = "C:\\Projects\\Alpha"
@@ -346,6 +347,124 @@ def test_http_transport_maps_a_network_failure(monkeypatch: pytest.MonkeyPatch) 
 
     assert "cannot reach" in str(caught.value)
     assert SERVICE_PASSWORD not in str(caught.value)
+
+
+def test_agent_refs_include_subagents_and_skip_rows_without_a_model() -> None:
+    payload = {
+        "data": [
+            {
+                "id": "worker",
+                "mode": "primary",
+                "model": {"providerID": "opencode", "id": "claude-haiku-5-5"},
+            },
+            {
+                "id": "verifier",
+                "mode": "subagent",
+                "model": {"providerID": "opencode", "id": "gpt-6-luna"},
+            },
+            {"id": "nomodel", "mode": "subagent"},
+        ]
+    }
+    transport = FakeTransport({("GET", "/api/agent"): payload})
+
+    refs = control.Control(transport).agent_refs(DIRECTORY)
+
+    assert refs == {"worker": "opencode/claude-haiku-5-5", "verifier": "opencode/gpt-6-luna"}
+    assert transport.calls[0]["query"] == {"location[directory]": DIRECTORY}
+
+
+def test_reload_posts_to_the_location_reload_endpoint() -> None:
+    transport = FakeTransport()
+
+    control.Control(transport).reload()
+
+    assert transport.calls == [
+        {"method": "POST", "path": "/api/location/reload", "query": None, "body": None}
+    ]
+
+
+def test_models_read_the_base_price_and_the_variants() -> None:
+    payload = {
+        "data": [
+            {
+                "id": "claude-haiku-5-5",
+                "modelID": "claude-haiku-5-5",
+                "providerID": "opencode",
+                "name": "Claude Haiku 5.5",
+                "status": "active",
+                "enabled": True,
+                "cost": [
+                    {"input": 0.1, "output": 0.5, "cache": {"read": 0.01, "write": 0.125}},
+                    {"tier": {"type": "context", "size": 100000}, "input": 0.5, "output": 2.5},
+                ],
+                "variants": [{"id": "none"}, {"id": "high"}],
+            },
+            {
+                "id": "flint-40b-free",
+                "modelID": "flint-40b-free",
+                "providerID": "opencode",
+                "name": "Flint 40B Free",
+                "status": "active",
+                "enabled": True,
+                "cost": {"input": 0, "output": 0, "cache": {"read": 0, "write": 0}},
+            },
+        ]
+    }
+    transport = FakeTransport({("GET", "/api/model"): payload})
+
+    models = {item.model_id: item for item in control.Control(transport).models(DIRECTORY)}
+
+    haiku = models["claude-haiku-5-5"]
+    assert (haiku.cost_input, haiku.cost_output) == (0.1, 0.5)
+    assert haiku.variants == ("none", "high")
+    assert haiku.is_free is False
+    assert models["flint-40b-free"].is_free is True
+
+
+class FailingTransport:
+    """A transport whose every call fails the way a service error does."""
+
+    def request(
+        self,
+        method: str,
+        path: str,
+        *,
+        query: dict[str, str] | None = None,
+        body: Any = None,
+    ) -> Any:
+        raise control.ControlError(f"{method} {path} failed with HTTP 404")
+
+
+def test_messages_request_the_newest_first_page_and_return_it_oldest_first() -> None:
+    payload = {
+        "data": [
+            {"type": "user", "text": "fix it"},
+            {"type": "assistant", "content": [{"type": "text", "text": "On it."}]},
+        ],
+        "cursor": {"previous": None, "next": None},
+    }
+    transport = FakeTransport({("GET", "/api/session/ses_1/message"): payload})
+
+    items = control.Control(transport).messages("ses_1")
+
+    assert transport.calls == [
+        {
+            "method": "GET",
+            "path": "/api/session/ses_1/message",
+            "query": {"order": "desc", "limit": "80"},
+            "body": None,
+        }
+    ]
+    assert items == [TranscriptItem("agent", "On it."), TranscriptItem("user", "fix it")]
+
+
+def test_messages_give_an_empty_list_for_an_empty_payload() -> None:
+    assert control.Control(FakeTransport()).messages("ses_1") == []
+
+
+def test_messages_propagate_a_service_error() -> None:
+    with pytest.raises(control.ControlError):
+        control.Control(FailingTransport()).messages("ses_1")
 
 
 def test_control_module_has_no_qt_import() -> None:

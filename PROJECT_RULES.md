@@ -14,9 +14,10 @@ must never write project state, run an `aiw` write command, or turn a human gate
 
 - **S1.** Work only on `src/**`, `tests/**`, and the docs named in the task's `files:`. Rationale: the task's file list is the reviewer's scope; docs in it are part of the deliverable.
 - **S2.** Do not add features that no SPEC asked for. Rationale: unrequested work has no acceptance criteria, so it cannot be verified.
-- **S3.** Anything touching `aiw` (the kit's CLI), another project's files, or any irreversible action (a write, a migration, a deploy) is human-only. Rationale: it cannot be undone and cannot be verified by the agent. The local chat client is not an `aiw` action: it sends prompts and answers forms to the local OpenCode service, and that boundary is C2 in `docs/domains/cockpit.md`.
+- **S3.** Anything touching `aiw` (the kit's CLI), another project's files, or any irreversible action (a write, a migration, a deploy) is human-only. Rationale: it cannot be undone and cannot be verified by the agent. The local chat client is not an `aiw` action: it sends prompts and answers forms to the local OpenCode service, and that boundary is C2 in `docs/domains/cockpit.md`. The one config write the board may make is the exception in S6.
 - **S4.** One task in flight. Rationale: parallel work multiplies context reload cost (WIP = 1).
 - **S5.** Out-of-scope intuition goes to `ROADMAP.md`, not into the diff. Rationale: captured ideas survive; drive-by edits do not.
+- **S6.** The board may write one file outside its own source: the project's `.opencode/opencode.jsonc`, and only the `model` string of the six agents (`worker`, `designer`, `verifier`, `technical-designer`, `scout`, `scribe`). It writes only through the Models dialog, on an explicit click, after validating the file before and after the write. It never writes `.agentic/` and never runs an `aiw` write. Rationale: the human chooses what each tier costs, and that config is the only place those models are set (DECISIONS 2026-11-30).
 
 ## Architecture rules
 

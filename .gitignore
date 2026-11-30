@@ -20,3 +20,17 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Secrets and local service state: never commit these
+service.json
+.opencode/service.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+id_rsa*
+id_ed25519*

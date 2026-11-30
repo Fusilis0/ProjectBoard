@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (  # noqa: E402
 )
 
 from projectboard import control  # noqa: E402
-from projectboard.cockpit import CockpitPanel  # noqa: E402
+from projectboard.cockpit import CockpitPanel, _TranscriptResult  # noqa: E402
 from projectboard.control import (  # noqa: E402
     Agent,
     AskForm,
@@ -35,6 +35,7 @@ from projectboard.control import (  # noqa: E402
     Model,
 )
 from projectboard.model import Project, Task  # noqa: E402
+from projectboard.transcript import TranscriptItem  # noqa: E402
 
 DIRECTORY = "C:\\Projects\\Alpha"
 PROJECT = Project("alpha", Path(DIRECTORY))
@@ -104,12 +105,19 @@ class FakeControl:
         self.models_set: list[tuple[str, str, str, str]] = []
         self.ensure_calls: list[tuple[str, str]] = []
         self.snapshots = 0
+        self.catalog_calls = 0
+        self.fail_catalog = False
+        self.transcript: tuple[TranscriptItem, ...] = ()
+        self.fail_messages = False
 
     def ensure_session(self, directory: str, role: str) -> ChatSession:
         self.ensure_calls.append((directory, role))
         return self.by_role[role]
 
     def agents(self, directory: str) -> list[Agent]:
+        self.catalog_calls += 1
+        if self.fail_catalog:
+            raise control.ControlError("service busy")
         return [
             Agent("worker", "worker", "opencode", "deepseek-v4.1-flash-free"),
             Agent("designer", "designer", "opencode", "beam-free", "high"),
@@ -120,6 +128,11 @@ class FakeControl:
             Model("opencode", "beam-free", "Beam Free"),
             Model("opencode", "deepseek-v4.1-flash-free", "DeepSeek Free"),
         ]
+
+    def messages(self, session_id: str, limit: int = 80) -> list[TranscriptItem]:
+        if self.fail_messages:
+            raise control.ControlError("service busy")
+        return list(self.transcript)
 
     def snapshot(self, directory: str, role: str, session_id: str = "") -> ChatSnapshot:
         self.snapshots += 1
@@ -390,4 +403,203 @@ def test_missing_control_disables_the_tab(app: QApplication) -> None:
     assert panel.prompt.isEnabled() is False
     assert panel.connect_button.isEnabled() is False
     assert "off" in panel.state_label.text().lower()
+    panel.close()
+
+
+def _items(panel: CockpitPanel) -> list[str]:
+    return [panel.model_box.itemText(i) for i in range(panel.model_box.count())]
+
+
+def test_a_discovered_designer_session_loads_its_model_list(
+    app: QApplication, fake: FakeControl
+) -> None:
+    panel = CockpitPanel(fake, lambda: PROJECT, lambda: TASK, synchronous=True)
+
+    panel.role_box.setCurrentIndex(1)
+    panel._poll_now()
+
+    assert panel.model_box.isEnabled()
+    assert panel.model_box.findData("opencode|beam-free|high") > 0
+    assert panel.model_box.findData("opencode|beam-free|") > 0
+    assert fake.catalog_calls == 1
+    panel.close()
+
+
+def test_start_resume_loads_the_catalog_once(app: QApplication, fake: FakeControl) -> None:
+    panel = CockpitPanel(fake, lambda: PROJECT, lambda: TASK, synchronous=True)
+
+    panel.connect_button.click()
+    panel._poll_now()
+
+    assert fake.catalog_calls == 1
+    panel.close()
+
+
+def test_designer_role_can_switch_the_model(app: QApplication, fake: FakeControl) -> None:
+    panel = CockpitPanel(fake, lambda: PROJECT, lambda: TASK, synchronous=True)
+    panel.role_box.setCurrentIndex(1)
+    panel._poll_now()
+
+    panel.model_box.setCurrentIndex(panel.model_box.findData("opencode|deepseek-v4.1-flash-free|"))
+
+    assert fake.models_set == [("ses_designer", "opencode", "deepseek-v4.1-flash-free", "")]
+    panel.close()
+
+
+def test_switching_roles_repopulates_without_another_catalog_call(
+    app: QApplication, fake: FakeControl
+) -> None:
+    panel = CockpitPanel(fake, lambda: PROJECT, lambda: TASK, synchronous=True)
+    panel.role_box.setCurrentIndex(1)
+    panel._poll_now()
+
+    panel.role_box.setCurrentIndex(0)
+    panel._poll_now()
+
+    assert panel.model_box.findData("opencode|deepseek-v4.1-flash-free|") > 0
+    assert panel.model_box.findData("opencode|beam-free|high") < 0
+    assert fake.catalog_calls == 1
+    panel.close()
+
+
+def test_a_role_without_a_chat_keeps_the_model_box_disabled(
+    app: QApplication, fake: FakeControl
+) -> None:
+    del fake.by_role["designer"]
+    panel = CockpitPanel(fake, lambda: PROJECT, lambda: TASK, synchronous=True)
+
+    panel.role_box.setCurrentIndex(1)
+    panel._poll_now()
+
+    assert panel.model_box.isEnabled() is False
+    assert "No designer chat yet" in panel.state_label.text()
+    panel.close()
+
+
+def test_a_poll_keeps_the_model_the_human_picked(app: QApplication, fake: FakeControl) -> None:
+    panel = CockpitPanel(fake, lambda: PROJECT, lambda: TASK, synchronous=True)
+    panel.role_box.setCurrentIndex(1)
+    panel._poll_now()
+    index = panel.model_box.findData("opencode|deepseek-v4.1-flash-free|")
+    panel.model_box.setCurrentIndex(index)
+
+    panel._poll_now()
+
+    assert panel.model_box.currentIndex() == index
+    panel.close()
+
+
+def test_a_failed_model_list_says_so_and_keeps_the_default(
+    app: QApplication, fake: FakeControl
+) -> None:
+    fake.fail_catalog = True
+    panel = CockpitPanel(fake, lambda: PROJECT, lambda: TASK, synchronous=True)
+
+    panel.role_box.setCurrentIndex(1)
+    panel._poll_now()
+
+    assert "model list unavailable" in panel.message.text()
+    assert _items(panel) == ["Agent default"]
+    panel.close()
+
+
+def test_start_resume_still_connects_when_the_model_list_fails(
+    app: QApplication, fake: FakeControl
+) -> None:
+    fake.fail_catalog = True
+    panel = CockpitPanel(fake, lambda: PROJECT, lambda: TASK, synchronous=True)
+
+    panel.connect_button.click()
+
+    assert panel._session is not None
+    assert panel._session.id == "ses_worker"
+    assert "model list unavailable" in panel.message.text()
+    assert _items(panel) == ["Agent default"]
+    panel.close()
+
+
+def test_a_poll_shows_the_session_transcript(app: QApplication, fake: FakeControl) -> None:
+    fake.transcript = (
+        TranscriptItem("user", "fix it"),
+        TranscriptItem("tool", "shell", "completed", "git status"),
+        TranscriptItem("agent", "On it."),
+    )
+    panel = make_panel(fake)
+
+    panel._poll_now()
+
+    text = panel.transcript.toPlainText()
+    assert "You:\nfix it" in text
+    assert "  > shell [completed] git status" in text
+    assert "Agent:\nOn it." in text
+    panel.close()
+
+
+def test_a_transcript_failure_is_a_note_and_the_status_still_works(
+    app: QApplication, fake: FakeControl
+) -> None:
+    fake.fail_messages = True
+    panel = make_panel(fake)
+
+    panel._poll_now()
+
+    assert panel.transcript.toPlainText() == "transcript unavailable: service busy"
+    assert "session ses_worker" in panel.state_label.text()
+    panel.close()
+
+
+def test_a_missing_chat_clears_the_transcript(app: QApplication, fake: FakeControl) -> None:
+    fake.transcript = (TranscriptItem("agent", "worker words"),)
+    panel = make_panel(fake)
+    panel._poll_now()
+    del fake.by_role["designer"]
+
+    panel.role_box.setCurrentIndex(1)
+    panel._poll_now()
+
+    assert panel.transcript.toPlainText() == ""
+    panel.close()
+
+
+def test_a_transcript_for_another_session_is_dropped(app: QApplication, fake: FakeControl) -> None:
+    panel = make_panel(fake)
+    panel._poll_now()
+    other = _TranscriptResult(
+        panel._poll_generation, "ses_designer", (TranscriptItem("agent", "other words"),)
+    )
+
+    panel._apply_transcript(other)
+
+    assert "other words" not in panel.transcript.toPlainText()
+    panel.close()
+
+
+def test_a_transcript_from_an_older_poll_is_dropped(app: QApplication, fake: FakeControl) -> None:
+    panel = make_panel(fake)
+    panel._poll_now()
+    stale = _TranscriptResult(-1, "ses_worker", (TranscriptItem("agent", "stale words"),))
+
+    panel._apply_transcript(stale)
+
+    assert "stale words" not in panel.transcript.toPlainText()
+    panel.close()
+
+
+def test_a_project_switch_never_shows_the_previous_projects_models(
+    app: QApplication, fake: FakeControl
+) -> None:
+    other = Project("beta", Path("C:\\Projects\\Beta"))
+    current = {"project": PROJECT}
+    panel = CockpitPanel(fake, lambda: current["project"], lambda: TASK, synchronous=True)
+    panel._poll_now()
+    assert panel.model_box.findData("opencode|beam-free|") > 0
+
+    current["project"] = other
+    fake.fail_catalog = True
+    panel.refresh_context()
+    panel._poll_now()
+    panel.role_box.setCurrentIndex(1)
+
+    assert _items(panel) == ["Agent default"]
+    assert "model list unavailable" in panel.message.text()
     panel.close()

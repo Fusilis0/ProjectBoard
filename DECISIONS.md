@@ -27,6 +27,63 @@ happen.
 
 ---
 
+## 2026-11-30 — Free models are the default; paid is opt-in
+
+**Status:** accepted — changes the shipped default of "Cheapest paid tier map" (CONFIG-02); the Models dialog and the config-write decision are unchanged.
+
+**Alternatives considered:**
+- **Ship the cheapest paid map by default** — the worker's CONFIG-02 choice. Rejected after the human's $10 concern: it spends credit on routine tasks without a look at the price first.
+- **Ship the free map, with paid one click away in Models** — chosen. The free models are $0 and enough for routine work; the paid map is a visible, priced option for hard tasks or when a free run fails.
+- **Remove paid models entirely** — no. The human added $10 specifically to have the option.
+
+**Decision:** The project's `.opencode/opencode.jsonc` ships the free map: worker `opencode/deepseek-v4.1-flash-free`, designer `opencode/beam-free#high`, verifier `opencode/beam-free#high`, technical-designer `opencode/big-pickle`, scout `opencode/mimo-v2.6-flash-free`, scribe `opencode/flint-40b-free`. The Models dialog lists the paid models with prices and lets the human switch each role; the paid map is not the default.
+
+**Rationale:** The human wants the $10 to last and asked for the cheapest capable option per tier. Free is the cheapest; paid is an explicit upgrade, not a default spend.
+
+**Consequences:** CONFIG-02's "cheapest paid tier map" is no longer the shipped default; its config write and the Models dialog remain. The human can select any paid model in the dialog and the dialog shows the price. The verifier stays distinct from the worker (both `beam-free#high`? The verifier is `beam-free#high`, the worker is `deepseek-v4.1-flash-free` — distinct).
+
+**Generated tasks:** none (config default; CONFIG-02 is the paid option).
+
+---
+
+## 2026-11-30 — The board may write the project's OpenCode model config, and nothing else
+
+**Status:** accepted — narrows, in one place, the 2026-11-29 boundary. "Never writes `.agentic/`", "never runs an `aiw` write" and "never records acceptance" still hold.
+
+**Alternatives considered:**
+- **Keep the board read-only; the human edits `.opencode/opencode.jsonc` by hand** — no new write path. Rejected: the human does not edit config in a terminal or an editor, and the model choice is exactly what they asked to change in the app.
+- **Let the board edit any OpenCode config (permissions, agents, providers)** — one mechanism for everything. Rejected: the permissions are the safety boundary (`external_directory: deny`, the destructive shell list); a model picker must not be able to loosen them.
+- **Write only the agents' `model` strings in `.opencode/opencode.jsonc`, validated before and after, on an explicit click in a Models dialog** — chosen.
+
+**Decision:** The Models dialog may write `.opencode/opencode.jsonc` in the selected project, and only the `model` string of the six agents (`worker`, `designer`, `verifier`, `technical-designer`, `scout`, `scribe`). The file is parsed before the write, and the result is parsed again before it replaces the original; a failure leaves the original untouched. The write happens only after an explicit click. The board does not reload the OpenCode service on its own: if the running service still reports the old model, the dialog says so and offers the reload as a separate click. The board never writes `.agentic/`, never runs `aiw`, and never records acceptance.
+
+**Rationale:** Choosing what each tier costs is the human's call, and the project config is the only place those models are set. A one-field, validated, human-clicked write is narrower than the permissions the chat already has, and it leaves the permission boundary where it was.
+
+**Consequences:** `PROJECT_RULES.md` S3 and S6, `AGENTS.md` rule 1, `docs/domains/cockpit.md` C1 and `docs/design/cockpit.md` say the same thing. A config write can change which models run autonomously, so the dialog shows the current and the new value before anything is written. The write path lives in a Qt-free module and is tested on a temporary file only.
+
+**Generated tasks:** CONFIG-02 (the rules and the map), COCKPIT-08 (the Models dialog).
+
+---
+
+## 2026-11-30 — Cheapest verified model per tier in the project config
+
+**Status:** accepted — supersedes the model choices in CONFIG-01 (`verifier` `beam-free#high`, `technical-designer` `big-pickle`, `worker` `deepseek-v4.1-flash-free`, `designer` `beam-free#high`). CONFIG-01's `external_directory: deny` is kept.
+
+**Alternatives considered:**
+- **Keep the free models** (`deepseek-v4.1-flash-free` for the worker, `beam-free#high` for the designer and verifier) — zero cost. Rejected: the human asked for the cheapest model that can still do each tier's work, and the free worker and designer were not that measure.
+- **The strongest paid model per tier** (for example `gpt-6.2-sol` or `gpt-6.2-astra`) — best quality. Rejected: 10–40 times the price of the cheap tier for work the verified cheap models do.
+- **The map below** — chosen: the cheapest verified model per tier, with the verifier on a different model from the worker.
+
+**Decision:** `.opencode/opencode.jsonc` maps `worker` → `opencode/claude-haiku-5-5`, `designer` → `opencode/claude-haiku-5-5#high`, `verifier` → `opencode/gpt-6-luna`, `technical-designer` → `opencode/muse-ember-1.0`, `scout` → `opencode/mimo-v2.6-flash-free`, `scribe` → `opencode/flint-40b-free`. Prices from `GET /api/model` on 2026-11-30, per 1M tokens (input/output): haiku-5-5 0.10/0.50; gpt-6-luna 0.10/0.50; muse-ember-1.0 0.10/0.50; mimo and flint free.
+
+**Rationale:** Each tier takes the cheapest model the live catalog lists as enabled and that is a general, current model. The verifier is a different model from the worker, so the review does not share the worker's blind spots.
+
+**Consequences:** The worker and the designer are now paid models; the quota policy in the kit assumes free tiers, and that policy is the kit's to change. **Kit-side mapping:** the kit's global agent files, `~/.config/opencode/agents/*.md`, and the kit's `docs/05_Model_and_Quota_Policy.md` are outside this project. `external_directory: deny` blocks the board from reading or writing them, and this project's config overrides them for ProjectBoard. This entry does not edit them; the kit owner mirrors the same map there. A later price or model change is a new entry.
+
+**Generated tasks:** CONFIG-02.
+
+---
+
 ## 2026-11-29 — The board is a chat client, not a workflow operator
 
 **Status:** accepted — supersedes in part "2026-10-21 — v5: the board observes; it never runs a workflow action" for the chat surface; the no-`aiw`-write rule is unchanged.

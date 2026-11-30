@@ -42,6 +42,8 @@ from projectboard.control import (
     merge_prompt,
 )
 from projectboard.model import Project, Task
+from projectboard.transcript import TranscriptItem
+from projectboard.transcript_pane import TranscriptPane
 
 POLL_MS = 2000
 MESSAGE_INFO = "info"
@@ -83,6 +85,14 @@ class _PollResult:
     generation: int
     key: str
     snapshot: ChatSnapshot | None
+    error: str = ""
+
+
+@dataclass(frozen=True)
+class _TranscriptResult:
+    generation: int
+    session_id: str
+    items: tuple[TranscriptItem, ...] = ()
     error: str = ""
 
 
@@ -139,6 +149,9 @@ class CockpitPanel(QWidget):
         self._session: ChatSession | None = None
         self._agents: dict[str, Agent] = {}
         self._models: list[Model] = []
+        self._catalog_asked = ""
+        self._catalog_directory = ""
+        self._listed = ""
         self._forms: tuple[AskForm, ...] = ()
         self._busy = False
         self._pending_send = ""
@@ -200,6 +213,13 @@ class CockpitPanel(QWidget):
         self.task_label.setTextFormat(Qt.TextFormat.PlainText)
         self.task_label.setWordWrap(True)
         layout.addWidget(self.task_label)
+
+        self.transcript_title = QLabel("Transcript")
+        self.transcript_title.setObjectName("formSection")
+        self.transcript_title.setTextFormat(Qt.TextFormat.PlainText)
+        layout.addWidget(self.transcript_title)
+        self.transcript = TranscriptPane()
+        layout.addWidget(self.transcript, 3)
 
         self.prompt = PromptEdit()
         self.prompt.setPlaceholderText("Type a message... Ctrl+Enter sends")
@@ -315,6 +335,7 @@ class CockpitPanel(QWidget):
             self._session = None
             self._forms = ()
             self._clear_forms()
+            self.transcript.clear_session()
             self.state_label.setText(f"No {self._role} chat yet - Start / resume")
             self._set_controls_enabled()
 
@@ -345,6 +366,7 @@ class CockpitPanel(QWidget):
         if key != self._context_key:
             self._context_key = key
             self._session = None
+            self.transcript.clear_session()
         session_id = ""
         if (
             self._session is not None
@@ -378,12 +400,40 @@ class CockpitPanel(QWidget):
         if snapshot.session is None:
             self.state_label.setText(f"No {self._role} chat yet - Start / resume")
             self._clear_forms()
+            self.transcript.clear_session()
             self._set_controls_enabled()
             return
         self.state_label.setText(self._state_text(snapshot.session, snapshot.running))
         self._forms = snapshot.forms
         self._render_forms(snapshot.forms)
+        self._sync_models()
+        self._request_transcript(result.generation, snapshot.session.id)
         self._set_controls_enabled()
+
+    def _request_transcript(self, generation: int, session_id: str) -> None:
+        client = self.control
+        if client is None:
+            return
+
+        def work() -> _TranscriptResult:
+            try:
+                items = client.messages(session_id)
+            except Exception as exc:  # noqa: BLE001 - the pane reports, never crashes
+                return _TranscriptResult(generation, session_id, (), _error_text(exc))
+            return _TranscriptResult(generation, session_id, tuple(items))
+
+        self._start("transcript", work)
+
+    def _apply_transcript(self, result: _TranscriptResult) -> None:
+        session = self._session
+        if result.generation != self._poll_generation or session is None:
+            return
+        if result.session_id != session.id:
+            return
+        if result.error:
+            self.transcript.show_note(f"transcript unavailable: {result.error}")
+        else:
+            self.transcript.show_items(result.items)
 
     def _state_text(self, session: ChatSession, running: bool) -> str:
         state = "running" if running else "idle"
@@ -418,6 +468,13 @@ class CockpitPanel(QWidget):
             return
         if kind == "connect":
             self._apply_connect(result, error)
+            return
+        if kind == "catalog":
+            self._apply_catalog(result, error)
+            return
+        if kind == "transcript":
+            if isinstance(result, _TranscriptResult):
+                self._apply_transcript(result)
             return
         self._busy = False
         if error is not None:
@@ -457,9 +514,8 @@ class CockpitPanel(QWidget):
         client = self.control
         role = self._role
 
-        def work() -> tuple[ChatSession, list[Agent], list[Model]]:
-            session = client.ensure_session(directory, role)
-            return session, client.agents(directory), client.models(directory)
+        def work() -> ChatSession:
+            return client.ensure_session(directory, role)
 
         self._start("connect", work)
 
@@ -469,21 +525,14 @@ class CockpitPanel(QWidget):
             self._message(f"connect failed: {_error_text(error)}", error=True)
             self._set_controls_enabled()
             return
-        if not isinstance(result, tuple) or len(result) != 3:
-            self._message("connect returned an unexpected result", error=True)
-            self._set_controls_enabled()
-            return
-        session, agents, models = result
-        if not isinstance(session, ChatSession):
+        if not isinstance(result, ChatSession):
             self._message("connect returned no session", error=True)
             self._set_controls_enabled()
             return
-        self._session = session
-        self._agents = {agent.id: agent for agent in agents if isinstance(agent, Agent)}
-        self._models = [model for model in models if isinstance(model, Model)]
-        self._populate_models()
-        self.state_label.setText(self._state_text(session, False))
-        self._message(f"connected to {session.id}")
+        self._session = result
+        self.state_label.setText(self._state_text(result, False))
+        self._message(f"connected to {result.id}")
+        self._sync_models()
         pending = self._pending_send
         self._pending_send = ""
         if pending:
@@ -492,12 +541,54 @@ class CockpitPanel(QWidget):
             self._poll_now()
         self._set_controls_enabled()
 
+    def _sync_models(self) -> None:
+        """Ask for the catalog once per project; repopulate the box only when the role changed."""
+        if self.control is None:
+            return
+        if self._catalog_asked != self._directory():
+            self._load_catalog()
+        elif self._listed != self._context_key:
+            self._populate_models()
+
+    def _load_catalog(self) -> None:
+        client = self.control
+        directory = self._directory()
+        if client is None:
+            return
+        self._catalog_asked = directory
+
+        def work() -> tuple[str, list[Agent], list[Model]]:
+            return directory, client.agents(directory), client.models(directory)
+
+        self._start("catalog", work)
+
+    def _apply_catalog(self, result: object, error: object) -> None:
+        if error is not None:
+            self._message(f"model list unavailable: {_error_text(error)}", error=True)
+            return
+        if not isinstance(result, tuple) or len(result) != 3:
+            return
+        directory, agents, models = result
+        if directory != self._directory():
+            return
+        self._agents = {agent.id: agent for agent in agents if isinstance(agent, Agent)}
+        self._models = [model for model in models if isinstance(model, Model)]
+        self._catalog_directory = directory
+        self._populate_models()
+
     @staticmethod
     def _model_key(provider: str, model_id: str, variant: str) -> str:
         return f"{provider}|{model_id}|{variant}"
 
+    def _catalog(self) -> tuple[dict[str, Agent], list[Model]]:
+        """A catalog counts only for the project it was loaded for; a stale one shows nothing."""
+        if self._catalog_directory != self._directory():
+            return {}, []
+        return self._agents, self._models
+
     def _populate_models(self) -> None:
-        agent = self._agents.get(self._role)
+        agents, models = self._catalog()
+        agent = agents.get(self._role)
         self.model_box.blockSignals(True)
         self.model_box.clear()
         self.model_box.addItem("Agent default")
@@ -506,7 +597,7 @@ class CockpitPanel(QWidget):
             agent_key = self._model_key(agent.model_provider, agent.model_id, agent.model_variant)
             self.model_box.addItem(f"{agent.model_ref} (agent)", agent_key)
         seen: set[str] = {agent_key} if agent_key else set()
-        for model in self._models:
+        for model in models:
             key = self._model_key(model.provider_id, model.model_id, "")
             if key in seen:
                 continue
@@ -517,6 +608,7 @@ class CockpitPanel(QWidget):
             if index >= 0:
                 self.model_box.setCurrentIndex(index)
         self.model_box.blockSignals(False)
+        self._listed = self._context_key
 
     def _on_role_changed(self, _index: int) -> None:
         role = self.role_box.currentData()
@@ -525,6 +617,7 @@ class CockpitPanel(QWidget):
         self._session = None
         self._context_key = ""
         self.refresh_context()
+        self._populate_models()
         if self.isVisible() and self.control is not None:
             self._poll_now()
 

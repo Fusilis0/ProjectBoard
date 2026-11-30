@@ -43,6 +43,9 @@ model and the enabled models; **Agent default** restores the configured one.
   task.
 - **Do the open tasks** and **Explain status** use the same prefill/merge rule.
 - **Stop** asks the agent to stop the current run.
+- **Transcript** shows the selected chat's latest messages in the agent's own words: yours, the agent's text,
+  and one line per tool call with its status. It is read-only, shows the newest 80 messages, follows the
+  newest line while you are at the bottom, and stays put when you have scrolled up. Reasoning is not shown.
 - When the agent asks a question, each option is a button whose tooltip is the option's description. A
   custom answer box appears when the agent allows one.
 - The tab polls while it is visible. If the service is down it shows the reason; the Project and Waiting
@@ -51,6 +54,40 @@ model and the enabled models; **Agent default** restores the configured one.
 The Chat tab needs the OpenCode desktop app running. The board discovers the service from
 `~/.local/state/opencode/service.json` (or `OPENCODE_SERVICE_FILE`). If it is missing, the tab is disabled
 with a message and the rest of the board still works.
+
+## The Models dialog
+
+**Models...** (next to Refresh) chooses the model each agent uses for the selected project: `worker`,
+`designer`, `verifier`, `technical-designer`, `scout` and `scribe`. It lists the enabled models with their
+base price per 1M tokens (input / output), and a variant where the model has one, such as `high`.
+
+- **Save** writes only those six `model` lines in the project's `.opencode/opencode.jsonc`. Comments and
+  line endings are kept. The file is checked before and after the change, and the save is refused if it
+  changed while you were choosing. Nothing else in the project is touched, and the board never writes
+  `.agentic/`.
+- **Saving does not reload the running OpenCode service.** The dialog compares what it saved with what
+  the service reports. If they differ, it names the agents that still run the old model and shows
+  **Reload service config**. That reload rebuilds the service's configuration and cancels pending
+  questions, so it is a separate click.
+- With the OpenCode service off, the dialog says so and Save is disabled. With no
+  `.opencode/opencode.jsonc` in the project there is nothing to change, and the dialog says that too.
+
+## Applying the model map to another project
+
+The six agent models are per project: the `agents` block in that project's
+`.opencode/opencode.jsonc`. The kit's `opencode/opencode.jsonc` is the template; the global
+`~/.config/opencode/agents/*.md` files are the defaults, and a project's config overrides them.
+
+- **Fresh project.** `aiw init` in the new folder copies the kit template and creates `.agentic/`;
+  `install.ps1` writes the global agents. Point the board's `--root` at the folder's parent, select the
+  project, and use **Models...** later to tune it.
+- **Existing project.** Select it in ProjectBoard, open **Chat → Models...**, change the six roles and
+  press **Save**. The dialog writes only the model strings and offers the service reload. You can also
+  copy the `agents` block from the kit template or another project.
+- **Free is the default; paid is opt-in.** The dialog shows the per-1M price for every enabled model.
+  The free map costs $0; a paid model is one explicit choice per role.
+- **The human does not edit this by hand.** In chat, say "set up the workflow for <folder>" or "apply
+  the model map to <project>"; the agent runs the kit and the board.
 
 ## Requirements
 
@@ -69,7 +106,7 @@ opens and shows the warning instead of a task list.
 
 ```
 python -m pip install -e .
-python -m projectboard --root C:\Users\PC\Documents\ARCA9_Projects
+python -m projectboard --root C:\path\to\projects
 ```
 
 `--root` is the folder whose immediate children are the projects to read. It is never hardcoded: pass
@@ -100,6 +137,10 @@ OpenCode client, so no display, network, real kit or real session is needed.
 src/projectboard/app.py        the window: renders, decides nothing
 src/projectboard/cockpit.py    the Chat tab: prompts, status, question buttons
 src/projectboard/control.py    the local OpenCode client (Qt-free)
+src/projectboard/modelconfig.py     read/save the six model strings in `.opencode`
+src/projectboard/models_dialog.py   the Models dialog: free/paid choices and prices
+src/projectboard/transcript.py      a chat's messages as plain items and text (Qt-free)
+src/projectboard/transcript_pane.py the Chat tab's read-only transcript pane
 src/projectboard/model.py      the read model over `aiw ... --json`
 src/projectboard/__main__.py   entry point and argument parsing
 tests/                         offscreen Qt tests and read-model tests
@@ -128,6 +169,7 @@ with *what the human must look at or decide* — and which chat holds the work �
 ## Status
 
 Phase 0 (throwaway spike) through the foundation layer are done: read model, window, refresh, the
-off-thread detail pane, and the terminal skin. The local cockpit is built: the Qt-free control client and
-the Chat tab (prompts, status, question buttons, Worker/Designer and model choice). What is queued, parked
-and abandoned is in `ROADMAP.md`; what this project refuses to become is in `DECISIONS.md`.
+off-thread detail pane, and the terminal skin. The local cockpit is built: the Qt-free control client,
+the Chat tab (prompts, full transcript, question buttons, Worker/Designer and model choice) and the
+Models dialog (free/paid choices with prices, saved to the project config). What is queued, parked and
+abandoned is in `ROADMAP.md`; what this project refuses to become is in `DECISIONS.md`.

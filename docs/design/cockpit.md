@@ -38,7 +38,8 @@ The board **may**:
 
 The board **must not**:
 
-- write `.agentic/`, `TASK.yaml`, a run log, or any other project file;
+- write `.agentic/`, `TASK.yaml`, a run log, or any other project file, except the Models dialog's
+  write of the six agents' `model` strings in `.opencode/opencode.jsonc` (PROJECT_RULES S6);
 - run `aiw verify`, `done`, `verdict`, `accept`, `close`, `advance`, `status`, `sync`, or any other
   mutating `aiw` command;
 - record acceptance or call `aiw done --said` on the human's behalf;
@@ -106,8 +107,30 @@ Looks good only prefills. Type more, then it merges and sends.
   `POST /api/session/{id}/model` `{model: {providerID, id, variant?}}`.
 - `GET /api/agent?location[directory]=…` and `GET /api/model?location[directory]=…` supply the
   role agents and the enabled model list.
+- `GET /api/session/{id}/message?order=desc&limit=N` → `{"data": [message…], "cursor": {…}}`, newest
+  first (`session.message.list`, verified 2026-11-30). The transcript keeps the newest `N` (80 by
+  default) and reads them oldest first. A user message is its `text`; an assistant message is its
+  `content` parts: `text` parts are the agent's words, `tool` parts are one line each (name, status,
+  a short summary of the input or the error). `reasoning` parts and every other message type are
+  dropped, and a tool's output body is never kept. The parser is `projectboard.transcript`, Qt-free.
 - `GET /api/experimental/usage/limits` is 404 on v2.0.32. Budget shows **unavailable** in v1 rather
   than guessing from local files.
+
+## Models
+
+The Models dialog (COCKPIT-09) chooses the model for the six agents: `worker`, `designer`, `verifier`,
+`technical-designer`, `scout` and `scribe`. The choice is written to the project's
+`.opencode/opencode.jsonc` and nowhere else (PROJECT_RULES S6, DECISIONS 2026-11-30).
+
+- `projectboard.modelconfig` (Qt-free) reads the six `model` strings and changes them one at a time. A
+  change is refused unless the file parses before and after it, the role appears exactly once, and the
+  file has not changed since it was read. Everything else keeps its bytes, comments and line endings, and
+  the file is replaced atomically.
+- The catalog comes from `GET /api/model`: the base-tier price per 1M tokens and the variants. What the
+  service runs comes from `GET /api/agent`, subagents included.
+- Saving never reloads the service. The dialog compares the saved models with what the service reports;
+  if they differ it says so and offers `POST /api/location/reload` as a separate click. That reload
+  rebuilds every loaded location and cancels pending forms.
 
 ## Failure modes
 
@@ -123,9 +146,10 @@ Looks good only prefills. Type more, then it merges and sends.
 
 ## Out of scope
 
-`aiw` actions or acceptance; a terminal; file attachments; voice; a full transcript viewer; token or
-cost accounting; multi-window; network beyond localhost; changing the kit or the project's OpenCode
-config from the board.
+`aiw` actions or acceptance; a terminal; file attachments; voice; a history browser that pages back past the
+newest messages (the transcript shows the latest `N`); token or
+cost accounting; multi-window; network beyond localhost; changing the kit from the board; changing
+the project's OpenCode config from anywhere but the Models dialog (PROJECT_RULES S6).
 
 ## Acceptance
 

@@ -1,0 +1,75 @@
+id: CONFIG-02
+kind: task
+title: Cheapest verified model per tier in the project OpenCode config, with the decision that lets the board write it
+domain: config
+status: done
+type: normal
+stack: desktop-python
+schema_version: 2
+files:
+  - .opencode/opencode.jsonc
+  - DECISIONS.md
+  - PROJECT_RULES.md
+  - AGENTS.md
+  - docs/domains/cockpit.md
+  - docs/design/cockpit.md
+candidates:
+  - src/projectboard/__main__.py
+  - src/projectboard/cockpit.py
+  - src/projectboard/control.py
+contract_files: []
+architecture_change: false
+cross_domain: false
+api_change: false
+confidence: 0.85
+related_task: null
+attempt_count: 0
+verify_cycles: 1
+tier: T1
+model: null
+escalation_history: []
+created: "2026-11-30T13:56:18"
+updated: "2026-11-30T14:02:41"
+quota_cost: 0
+spec_hash: e843c5d51e6f9a0e
+artifact: docs
+artifact_files:
+  .opencode/opencode.jsonc: unknown
+  DECISIONS.md: docs
+  PROJECT_RULES.md: docs
+  AGENTS.md: docs
+  docs/domains/cockpit.md: docs
+  docs/design/cockpit.md: docs
+artifact_source: "files:"
+gates:
+  spec_approval: human
+  post_build: auto
+  v4: not_applicable
+  close: auto
+gate_reason: "artifact=docs: the human decision is the SPEC (approved before the build); post-build conformance is machine + verifier evidence"
+gate_origin: approval
+gates_frozen_at: "2026-11-30T13:56:42"
+spec_hash_at_approval: e843c5d51e6f9a0e
+approved_at: "2026-11-30T13:56:42"
+previous_status: in_review
+last_run:
+  path: .agentic/runs/CONFIG-02-20261130-135743.log
+  result: green
+  full: true
+  tiers:
+    v0: PASS
+    v1: PASS
+    v2: PASS
+  at: "2026-11-30T13:57:47"
+verifier_verdict:
+  verdict: pass
+  blockers: 0
+  major: 0
+  minor: 5
+  criteria_met: 7
+  criteria_total: 7
+  run: .agentic/runs/CONFIG-02-20261130-135743.log
+  at: "2026-11-30T14:02:25"
+  note: "verifier pass; minors dismissed: S3 defers to S6 (same exception); S6 does not repeat never-accepts (stated in C1, the design note and DECISIONS); worker comment omits the price (the tier block states it); DECISIONS entry 1 quotes the design note's out-of-scope line, not the 2026-11-29 entry, and the design note is updated; the LOG entry for the JSONC parse is recorded. Caveat: this verifier session ran on the service default model (seaglass-alpha-free), not the configured verifier model."
+closed_by: "aiw:auto"
+auto_advanced_at: "2026-11-30T14:02:41"

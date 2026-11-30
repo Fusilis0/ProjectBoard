@@ -1,0 +1,68 @@
+id: COCKPIT-08
+kind: task
+title: "Models dialog: choose the model for each role with prices, save to the project config, and say when the service needs a reload"
+domain: cockpit
+status: in_review
+type: normal
+stack: desktop-python
+schema_version: 2
+files:
+  - src/projectboard/models_dialog.py
+  - src/projectboard/app.py
+  - tests/test_models_dialog.py
+  - tests/test_app_smoke.py
+  - README.md
+candidates: []
+contract_files: []
+architecture_change: false
+cross_domain: false
+api_change: false
+confidence: 0.65
+related_task: null
+attempt_count: 0
+verify_cycles: 3
+tier: T1
+model: null
+escalation_history: []
+created: "2026-11-30T14:03:18"
+updated: "2026-11-30T14:14:00"
+quota_cost: 0
+spec_hash: a0a7a45832becc32
+artifact: user_visible
+artifact_files:
+  src/projectboard/models_dialog.py: infra
+  src/projectboard/app.py: infra
+  tests/test_models_dialog.py: test
+  tests/test_app_smoke.py: test
+  README.md: docs
+artifact_source: "files:"
+gates:
+  spec_approval: human
+  post_build: human
+  v4: human
+  close: human
+gate_reason: "artifact=user_visible: only a human can see the rendered result (raised by SPEC: Artifact: user-visible)"
+gate_origin: approval
+gates_frozen_at: "2026-11-30T14:07:47"
+spec_hash_at_approval: a0a7a45832becc32
+approved_at: "2026-11-30T14:07:47"
+previous_status: in_review
+last_run:
+  path: .agentic/runs/COCKPIT-08-20261130-141230.log
+  result: green
+  full: true
+  tiers:
+    v0: PASS
+    v1: PASS
+    v2: PASS
+  at: "2026-11-30T14:12:34"
+verifier_verdict:
+  verdict: fail
+  blockers: 1
+  major: 0
+  minor: 0
+  criteria_met: 10
+  criteria_total: 10
+  run: .agentic/runs/COCKPIT-08-20261130-141230.log
+  at: "2026-11-30T14:14:00"
+  note: "cycle 2 review: one blocker, a SPEC-wording conflict. The SPEC says the model combo shows Name (id) with the price in the price column; the brief asks the list to show prices, and the code shows the price in each combo entry as well as in the column. Decision needed: keep prices in the list (matches the brief) with the SPEC updated, or names only."

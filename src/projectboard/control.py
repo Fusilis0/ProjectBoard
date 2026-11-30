@@ -19,6 +19,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
+from projectboard.transcript import TranscriptItem, parse_messages
+
 DEFAULT_TIMEOUT = 15.0
 SERVICE_FILE_ENV = "OPENCODE_SERVICE_FILE"
 META_KEY = "projectboard"
@@ -216,10 +218,17 @@ class Model:
     name: str
     status: str = ""
     enabled: bool = True
+    cost_input: float = 0.0
+    cost_output: float = 0.0
+    variants: tuple[str, ...] = ()
 
     @property
     def ref(self) -> str:
         return f"{self.provider_id}/{self.model_id}"
+
+    @property
+    def is_free(self) -> bool:
+        return self.cost_input == 0 and self.cost_output == 0
 
 
 @dataclass(frozen=True)
@@ -304,14 +313,41 @@ def _agent_from_row(row: dict[str, Any]) -> Agent:
     )
 
 
+def _number(value: Any) -> float:
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return float(value)
+    return 0.0
+
+
+def _base_cost(raw: Any) -> tuple[float, float]:
+    """The base-tier input and output price per 1M tokens (a context tier is not the base)."""
+    rows = raw if isinstance(raw, list) else [raw]
+    for row in rows:
+        if isinstance(row, dict) and "tier" not in row:
+            return _number(row.get("input")), _number(row.get("output"))
+    return 0.0, 0.0
+
+
+def _variant_ids(raw: Any) -> tuple[str, ...]:
+    if not isinstance(raw, list):
+        return ()
+    return tuple(
+        _as_text(item.get("id")) for item in raw if isinstance(item, dict) and item.get("id")
+    )
+
+
 def _model_from_row(row: dict[str, Any]) -> Model:
     model_id = _as_text(row.get("modelID") or row.get("id"))
+    cost_input, cost_output = _base_cost(row.get("cost"))
     return Model(
         provider_id=_as_text(row.get("providerID")),
         model_id=model_id,
         name=_as_text(row.get("name")) or model_id,
         status=_as_text(row.get("status")),
         enabled=bool(row.get("enabled")),
+        cost_input=cost_input,
+        cost_output=cost_output,
+        variants=_variant_ids(row.get("variants")),
     )
 
 
@@ -454,12 +490,47 @@ class Control:
         ]
         return sorted(models, key=lambda item: (item.provider_id, item.name.lower(), item.model_id))
 
+    def agent_refs(self, directory: str) -> dict[str, str]:
+        """Every agent's model reference as the service reports it, subagents included."""
+        payload = self.transport.request(
+            "GET", "/api/agent", query={"location[directory]": directory}
+        )
+        rows = self._data(payload)
+        if not isinstance(rows, list):
+            return {}
+        refs: dict[str, str] = {}
+        for row in rows:
+            if isinstance(row, dict):
+                agent = _agent_from_row(row)
+                if agent.id and agent.model_ref:
+                    refs[agent.id] = agent.model_ref
+        return refs
+
+    def reload(self) -> None:
+        """Ask the running service to reload its configuration.
+
+        The service rebuilds every loaded location and cancels pending forms, so this is called only
+        on an explicit human request, never from a poll or a save.
+        """
+        self.transport.request("POST", "/api/location/reload")
+
     def forms(self, session_id: str) -> tuple[AskForm, ...]:
         payload = self.transport.request("GET", f"/api/session/{session_id}/form")
         rows = self._data(payload)
         if not isinstance(rows, list):
             return ()
         return tuple(_form_from_row(row) for row in rows if isinstance(row, dict))
+
+    def messages(self, session_id: str, limit: int = 80) -> list[TranscriptItem]:
+        payload = self.transport.request(
+            "GET",
+            f"/api/session/{session_id}/message",
+            query={"order": "desc", "limit": str(limit)},
+        )
+        rows = self._data(payload)
+        if not isinstance(rows, list):
+            return []
+        return parse_messages(rows)
 
     def find_session(self, directory: str, role: str) -> ChatSession | None:
         matches = [

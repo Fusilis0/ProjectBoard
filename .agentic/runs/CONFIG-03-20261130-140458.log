@@ -1,0 +1,19 @@
+# verify CONFIG-03 @ 2026-11-30T14:04:58
+# tiers: v0, v1, v2
+# changes: .agentic/quota.log, .opencode/opencode.jsonc, AGENTS.md, DECISIONS.md, PROJECT_RULES.md, README.md, docs/design/cockpit.md, docs/domains/cockpit.md, src/projectboard/cockpit.py, src/projectboard/control.py, tests/test_cockpit.py, tests/test_control.py, .agentic/runs/COCKPIT-04-20261130-125524.log, .agentic/runs/COCKPIT-04-20261130-130959.log, .agentic/runs/COCKPIT-04-20261130-131958.log, .agentic/runs/COCKPIT-06-20261130-132955.log, .agentic/runs/COCKPIT-07-20261130-133836.log, .agentic/runs/COCKPIT-07-20261130-134956.log, .agentic/runs/CONFIG-01-20261130-111238.log, .agentic/runs/CONFIG-02-20261130-135743.log, .agentic/tasks/COCKPIT-04/CONTEXT.md, .agentic/tasks/COCKPIT-04/EVIDENCE.md, .agentic/tasks/COCKPIT-04/LOG.md, .agentic/tasks/COCKPIT-04/SPEC.md, .agentic/tasks/COCKPIT-04/TASK.yaml, .agentic/tasks/COCKPIT-04/transitions.jsonl, .agentic/tasks/COCKPIT-05/CONTEXT.md, .agentic/tasks/COCKPIT-05/EVIDENCE.md, .agentic/tasks/COCKPIT-05/LOG.md, .agentic/tasks/COCKPIT-05/SPEC.md, .agentic/tasks/COCKPIT-05/TASK.yaml, .agentic/tasks/COCKPIT-05/transitions.jsonl, .agentic/tasks/COCKPIT-06/CONTEXT.md, .agentic/tasks/COCKPIT-06/EVIDENCE.md, .agentic/tasks/COCKPIT-06/LOG.md, .agentic/tasks/COCKPIT-06/SPEC.md, .agentic/tasks/COCKPIT-06/TASK.yaml, .agentic/tasks/COCKPIT-06/transitions.jsonl, .agentic/tasks/COCKPIT-07/CONTEXT.md, .agentic/tasks/COCKPIT-07/EVIDENCE.md, .agentic/tasks/COCKPIT-07/LOG.md, .agentic/tasks/COCKPIT-07/SPEC.md, .agentic/tasks/COCKPIT-07/TASK.yaml, .agentic/tasks/COCKPIT-07/transitions.jsonl, .agentic/tasks/COCKPIT-08/CONTEXT.md, .agentic/tasks/COCKPIT-08/EVIDENCE.md, .agentic/tasks/COCKPIT-08/LOG.md, .agentic/tasks/COCKPIT-08/SPEC.md, .agentic/tasks/COCKPIT-08/TASK.yaml, .agentic/tasks/COCKPIT-08/transitions.jsonl, .agentic/tasks/CONFIG-01/CONTEXT.md, .agentic/tasks/CONFIG-01/EVIDENCE.md, .agentic/tasks/CONFIG-01/LOG.md, .agentic/tasks/CONFIG-01/SPEC.md, .agentic/tasks/CONFIG-01/TASK.yaml, .agentic/tasks/CONFIG-01/transitions.jsonl, .agentic/tasks/CONFIG-02/CONTEXT.md, .agentic/tasks/CONFIG-02/EVIDENCE.md, .agentic/tasks/CONFIG-02/LOG.md, .agentic/tasks/CONFIG-02/SPEC.md, .agentic/tasks/CONFIG-02/TASK.yaml, .agentic/tasks/CONFIG-02/transitions.jsonl, .agentic/tasks/CONFIG-03/CONTEXT.md, .agentic/tasks/CONFIG-03/EVIDENCE.md, .agentic/tasks/CONFIG-03/LOG.md, .agentic/tasks/CONFIG-03/SPEC.md, .agentic/tasks/CONFIG-03/TASK.yaml, .agentic/tasks/CONFIG-03/transitions.jsonl, src/projectboard/modelconfig.py, src/projectboard/transcript.py, src/projectboard/transcript_pane.py, tests/test_modelconfig.py, tests/test_transcript.py, tests/test_transcript_pane.py
+
+
+===== v0 (format / lint) exit=0 =====
+$ python -m ruff check . && python -m ruff format --check .
+All checks passed!
+119 files already formatted
+
+===== v1 (build / typecheck) exit=0 =====
+$ python -m mypy src
+Success: no issues found in 9 source files
+
+===== v2 (unit tests) exit=0 =====
+$ python -m pytest -q
+........................................................................ [ 55%]
+.........................................................                [100%]
+129 passed in 2.47s

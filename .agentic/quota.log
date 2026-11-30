@@ -39,3 +39,17 @@
 2026-11-30 | COCKPIT-03 | verify_runs | - | 3 tier(s), green
 2026-11-30 | COCKPIT-03 | verify_runs | - | 3 tier(s), green
 2026-11-30 | COCKPIT-03 | verify_runs | - | 3 tier(s), green
+2026-11-30 | CONFIG-01 | verify_runs | - | 3 tier(s), green
+2026-11-30 | COCKPIT-04 | verify_runs | - | 3 tier(s), green
+2026-11-30 | COCKPIT-04 | verify_runs | - | 3 tier(s), green
+2026-11-30 | COCKPIT-04 | verify_runs | - | 3 tier(s), green
+2026-11-30 | COCKPIT-06 | verify_runs | - | 3 tier(s), green
+2026-11-30 | COCKPIT-07 | verify_runs | - | 3 tier(s), green
+2026-11-30 | COCKPIT-07 | verify_runs | - | 3 tier(s), green
+2026-11-30 | CONFIG-02 | verify_runs | - | 3 tier(s), green
+2026-11-30 | CONFIG-03 | verify_runs | - | 3 tier(s), green
+2026-11-30 | CONFIG-03 | verify_runs | - | 3 tier(s), green
+2026-11-30 | CONFIG-03 | verify_runs | - | 3 tier(s), fail
+2026-11-30 | COCKPIT-08 | verify_runs | - | 3 tier(s), green
+2026-11-30 | COCKPIT-08 | verify_runs | - | 3 tier(s), green
+2026-11-30 | COCKPIT-08 | verify_runs | - | 3 tier(s), green
