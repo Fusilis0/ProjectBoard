@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import threading
 import time
+from collections.abc import Iterator
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -147,6 +148,16 @@ def project(name: str, tasks: list[model.Task]) -> model.ProjectState:
 def app() -> QApplication:
     instance = QApplication.instance()
     return instance if instance is not None else QApplication([])
+
+
+@pytest.fixture(autouse=True)
+def _cleanup_widgets(app: QApplication) -> Iterator[None]:
+    """Delete every top-level widget after a test so Qt teardown never races the app."""
+    yield
+    for widget in QApplication.topLevelWidgets():
+        widget.close()
+        widget.deleteLater()
+    app.processEvents()
 
 
 @pytest.fixture
@@ -566,3 +577,15 @@ def test_closing_with_a_detail_in_flight_is_safe(app: QApplication, board: FakeB
     drain(app)
 
     assert slow.calls == ["T-1"]
+
+
+def test_the_window_has_a_chat_tab_and_disables_it_without_a_control(
+    app: QApplication, board: FakeBoard
+) -> None:
+    window = MainWindow(board, refresh=False)
+
+    assert window.tabs.count() == 3
+    assert window.tabs.tabText(2) == "Chat"
+    assert window.cockpit.prompt.isEnabled() is False
+    assert "off" in window.cockpit.state_label.text().lower()
+    window.close()

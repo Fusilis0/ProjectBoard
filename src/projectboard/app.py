@@ -30,10 +30,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from projectboard.cockpit import CockpitPanel
+from projectboard.control import Control
 from projectboard.model import (
     HUMAN_LABEL,
     Board,
     DiscoveryError,
+    Project,
     Task,
     group_by_status,
     waiting_on_me,
@@ -140,6 +143,25 @@ QLabel#banner {{ border-left: 2px solid {GREEN}; padding-left: 10px; color: #e2f
 QLabel#banner[gate="human"] {{ border-left-color: {MAGENTA}; color: #f6e6f9; }}
 QLabel#banner[gate="none"] {{ border-left-color: {FRAME}; color: {TEXT}; }}
 QLabel#detail {{ border-left: 2px solid {FRAME}; padding-left: 10px; color: #b4b4b4; }}
+QPlainTextEdit, QLineEdit {{
+    background-color: #101010;
+    color: {TEXT};
+    border: 1px solid {FRAME};
+    padding: 4px;
+    selection-background-color: #173a1c;
+}}
+QCheckBox {{ color: {TEXT}; }}
+QScrollArea {{ border: 1px solid {FRAME}; }}
+QLabel#chatState {{ color: {MUTED}; }}
+QLabel#chatTask {{ color: {CYAN}; }}
+QLabel#chatHint {{ color: {DIM}; }}
+QLabel#chatMessage {{ color: {YELLOW}; }}
+QLabel#chatMessage[kind="error"] {{ color: {RED}; }}
+QLabel#formSection {{ color: {GREEN}; font-size: 13px; font-weight: bold; padding-top: 4px; }}
+QLabel#formTitle {{ color: {GREEN}; font-size: 13px; font-weight: bold; }}
+QLabel#formField {{ color: {TEXT}; font-size: 13px; }}
+QLabel#formHint {{ color: {DIM}; font-size: 12px; }}
+QPushButton#formOption {{ padding: 6px 10px; text-align: left; font-size: 13px; }}
 QScrollBar:vertical {{ background: {INK}; width: 12px; }}
 QScrollBar::handle:vertical {{ background: {FRAME}; min-height: 24px; }}
 QScrollBar::handle:vertical:hover {{ background: {GREEN}; }}
@@ -236,13 +258,21 @@ class _DetailJob(QRunnable):
 class MainWindow(QMainWindow):
     """The whole UI. Construct with a refreshed board (or let it refresh)."""
 
-    def __init__(self, board: Board, refresh: bool = True) -> None:
+    def __init__(
+        self,
+        board: Board,
+        refresh: bool = True,
+        control: Control | None = None,
+        control_error: str = "",
+    ) -> None:
         super().__init__()
         self.setStyleSheet(THEME)
         icon = app_icon()
         self.setWindowIcon(icon)
         QGuiApplication.setWindowIcon(icon)
         self.board = board
+        self.control = control
+        self.control_error = control_error
         self._current_action = ""
         self._detail_token = 0
         self._detail_task: Task | None = None
@@ -290,6 +320,15 @@ class MainWindow(QMainWindow):
         self.inbox.currentItemChanged.connect(self._on_current)
         self._fit_columns(self.inbox)
         self.tabs.addTab(self.inbox, "Waiting on me")
+
+        self.cockpit = CockpitPanel(
+            control=self.control,
+            project_provider=self._selected_project,
+            task_provider=self._selected_task,
+            parent=self,
+            error=self.control_error,
+        )
+        self.tabs.addTab(self.cockpit, "Chat")
         self.tabs.currentChanged.connect(self._on_tab_changed)
         layout.addWidget(self.tabs, 3)
 
@@ -322,6 +361,7 @@ class MainWindow(QMainWindow):
         self.project_box.blockSignals(False)
         self._render_project()
         self._render_inbox()
+        self.cockpit.refresh_context()
 
     def _on_project_changed(self, _index: int) -> None:
         self._render_project()
@@ -338,6 +378,7 @@ class MainWindow(QMainWindow):
             self._clear_selection()
         else:
             self._show_task(task)
+        self.cockpit.refresh_context()
 
     # ------------------------------------------------------------------ refresh
 
@@ -353,13 +394,15 @@ class MainWindow(QMainWindow):
         self._populate()
         self._update_status()
         self._restore_place(project_name, task_id)
+        self.cockpit.refresh_context()
 
     def _update_status(self) -> None:
         stamp = datetime.now().strftime(CLOCK_FORMAT)
         warnings = [
             f"{state.project.name}: {state.warning}" for state in self.board.states if state.warning
         ]
-        self.status_label.setText(" | ".join(["read-only", f"refreshed {stamp}", *warnings]))
+        mode = "read-only" if self.control is None else "read-only + chat control"
+        self.status_label.setText(" | ".join([mode, f"refreshed {stamp}", *warnings]))
 
     def _restore_place(self, project_name: str, task_id: str) -> None:
         """Keep the human's place: same project by name, same task by id, or a clean slate."""
@@ -374,6 +417,15 @@ class MainWindow(QMainWindow):
 
     def _active_tree(self) -> QTreeWidget:
         return self.inbox if self.tabs.currentWidget() is self.inbox else self.tree
+
+    def _selected_project(self) -> Project | None:
+        index = self.project_box.currentIndex()
+        if 0 <= index < len(self.board.states):
+            return self.board.states[index].project
+        return None
+
+    def _selected_task(self) -> Task | None:
+        return _task_of(self._active_tree().currentItem())
 
     def _selected_task_id(self) -> str:
         task = _task_of(self._active_tree().currentItem())
@@ -394,6 +446,7 @@ class MainWindow(QMainWindow):
         self.banner.setText("Select a task")
         self.detail.setText("")
         self._set_gate("none")
+        self.cockpit.refresh_context()
 
     # ------------------------------------------------------------------ rendering
 
@@ -467,6 +520,7 @@ class MainWindow(QMainWindow):
             self.banner.setText(task.next_action or "(the kit gave no next action)")
         self._paint_gate(task)
         self._request_detail(task)
+        self.cockpit.refresh_context()
 
     def _paint_gate(self, task: Task) -> None:
         """The banner's left edge says who acts: the agent, or the human (FOUNDATION-09)."""

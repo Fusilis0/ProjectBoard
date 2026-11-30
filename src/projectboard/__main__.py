@@ -10,6 +10,7 @@ import os
 import sys
 from pathlib import Path
 
+from projectboard.control import Control, ControlError
 from projectboard.model import Board, DiscoveryError
 
 
@@ -17,7 +18,10 @@ def build_parser() -> argparse.ArgumentParser:
     """The CLI: one option, the root to scan."""
     parser = argparse.ArgumentParser(
         prog="projectboard",
-        description="Read-only desktop board over the agentic workflow state of local projects.",
+        description=(
+            "Desktop board over the agentic workflow state of local projects, read-only over "
+            "project state, with a local OpenCode chat client."
+        ),
     )
     parser.add_argument(
         "--root",
@@ -41,6 +45,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"projectboard: {exc}", file=sys.stderr)
         return 2
 
+    control: Control | None = None
+    control_error = ""
+    try:
+        control = Control.discover()
+    except ControlError as exc:
+        control_error = str(exc)
+
     from PySide6.QtWidgets import QApplication
 
     from projectboard.app import MainWindow
@@ -48,7 +59,12 @@ def main(argv: list[str] | None = None) -> int:
     app = QApplication.instance()
     if app is None:
         app = QApplication(sys.argv[:1])
-    window = MainWindow(board, refresh=False)
+    window = MainWindow(
+        board,
+        refresh=False,
+        control=control,
+        control_error=control_error,
+    )
     window.show()
     return int(app.exec())
 

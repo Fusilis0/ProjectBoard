@@ -1,6 +1,8 @@
 # ProjectBoard
 
-A local, read-only desktop board over the Agentic Workflow Kit state of the projects in one folder.
+A local desktop board over the Agentic Workflow Kit state of the projects in one folder. It is
+read-only over project state and adds a **Chat** tab that is a client of the local OpenCode service:
+prompts, session status, the agent's questions, and Worker/Designer choice without a terminal.
 
 ![The board, terminal skin, one task selected](projectboard.png)
 
@@ -12,17 +14,43 @@ It reads each project's `.agentic/` ledger through the kit's JSON: `aiw list --a
 - for the selected task, a banner with what the engine says happens next, and the detail: files, tier,
   artifact, verify cycles, last run log.
 
-## The promise: it observes, it never acts
+## The promise: read-only over project state, a local chat client
 
-There is no verify, accept, close, approve or migrate button — not disabled, simply absent. The board never
-writes another project's state, never runs the pipeline on your behalf, and never turns a decision into a
+There is no verify, accept, close, approve or migrate button — not disabled, simply absent. The board
+never runs an `aiw` write command, never writes another project's state, and never turns a decision into a
 click. You look, you say "looks good" or "change this" in chat, and the agent records it.
+
+The Chat tab is the one outbound surface. It may create or resume one OpenCode chat per project + role,
+send a prompt, answer the agent's question, switch agent/model, interrupt, and show the session state. It
+never performs an `aiw` action and never records acceptance.
 
 Two related guarantees:
 
 - **One broken project cannot take the board down.** An unreadable project becomes a warning row; the rest
   still render.
-- **No network, no telemetry.** It is a local tool over local files.
+- **Local only.** It reads `.agentic/` and talks to the local OpenCode service on `127.0.0.1`; no
+  telemetry and no other network.
+
+## The Chat tab
+
+Open **Chat**, choose **Worker** or **Designer**, then **Start / resume**. The board finds the existing
+chat for that project and role, or creates one if none exists. The model box shows the agent's configured
+model and the enabled models; **Agent default** restores the configured one.
+
+- **Send** (or Ctrl+Enter) sends the prompt.
+- **Looks good** prefills `looks good` when the box is empty. If you typed more, it merges `looks good` and
+  your text and sends. The worker records your words with `aiw done --said`; the board never closes the
+  task.
+- **Do the open tasks** and **Explain status** use the same prefill/merge rule.
+- **Stop** asks the agent to stop the current run.
+- When the agent asks a question, each option is a button whose tooltip is the option's description. A
+  custom answer box appears when the agent allows one.
+- The tab polls while it is visible. If the service is down it shows the reason; the Project and Waiting
+  on me tabs still work.
+
+The Chat tab needs the OpenCode desktop app running. The board discovers the service from
+`~/.local/state/opencode/service.json` (or `OPENCODE_SERVICE_FILE`). If it is missing, the tab is disabled
+with a message and the rest of the board still works.
 
 ## Requirements
 
@@ -32,6 +60,7 @@ Two related guarantees:
 | Python | 3.11 or newer |
 | GUI | PySide6 6.12 (pulled in by the package) |
 | Kit | Agentic Workflow Kit, with `aiw` on `PATH` or `AIW_KIT` set to the kit folder |
+| Chat tab | OpenCode desktop app running locally (optional; the board works without it) |
 
 `aiw` is resolved in that order: `AIW_KIT`, then `cmd /c aiw` on `PATH`. If neither works, the board still
 opens and shows the warning instead of a task list.
@@ -62,14 +91,16 @@ python -m mypy src
 python -m pytest -q
 ```
 
-The tests are deterministic and headless: Qt runs on the `offscreen` platform with a fake board, so no
-display, network or real kit is needed.
+The tests are deterministic and headless: Qt runs on the `offscreen` platform with a fake board and a fake
+OpenCode client, so no display, network, real kit or real session is needed.
 
 ## Layout
 
 ```
 src/projectboard/app.py        the window: renders, decides nothing
-src/projectboard/model.py      the read model over `aiw show --json`
+src/projectboard/cockpit.py    the Chat tab: prompts, status, question buttons
+src/projectboard/control.py    the local OpenCode client (Qt-free)
+src/projectboard/model.py      the read model over `aiw ... --json`
 src/projectboard/__main__.py   entry point and argument parsing
 tests/                         offscreen Qt tests and read-model tests
 docs/design/                   design notes, one per topic, with the reasons
@@ -97,5 +128,6 @@ with *what the human must look at or decide* — and which chat holds the work �
 ## Status
 
 Phase 0 (throwaway spike) through the foundation layer are done: read model, window, refresh, the
-off-thread detail pane, and the terminal skin. What is queued, parked and abandoned is in `ROADMAP.md`;
-what this project refuses to become is in `DECISIONS.md`.
+off-thread detail pane, and the terminal skin. The local cockpit is built: the Qt-free control client and
+the Chat tab (prompts, status, question buttons, Worker/Designer and model choice). What is queued, parked
+and abandoned is in `ROADMAP.md`; what this project refuses to become is in `DECISIONS.md`.
