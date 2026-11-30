@@ -5,37 +5,19 @@
 
 | field | value |
 |---|---|
-| event | verifier verdict: fail |
-| actor | verifier |
-| status | in_review |
+| event | in_review -> done (human accepted) |
+| actor | worker |
+| status | done |
 | artifact | user_visible — user-visible behaviour (UI, CLI, rendered output) |
 | gate on close | human |
 | gate reason | artifact=user_visible: only a human can see the rendered result (raised by SPEC: Artifact: user-visible) |
-| files | 5 planned · 5 changed in scope · 16 outside |
+| files | 5 planned · 0 changed in scope · 0 outside |
 | tiers | V0=PASS V1=PASS V2=PASS |
 | run log | .agentic/runs/COCKPIT-08-20261130-141230.log |
-| verifier | fail · 1 blocker · 0 major · 0 minor · criteria 10/10 |
+| verifier | pass · 0 blocker · 0 major · 0 minor · criteria 10/10 |
 | criteria | 10/11 met |
-| human acceptance | PENDING |
-| note | cycle 2 review: one blocker, a SPEC-wording conflict. The SPEC says the model combo shows Name (id) with the price in the price column; the brief asks the list to show prices, and the code shows the price in each combo entry as well as in the column. Decision needed: keep prices in the list (matches the brief) with the SPEC updated, or names only. |
-
-## Scope violations
-- `.opencode/opencode.jsonc`
-- `AGENTS.md`
-- `DECISIONS.md`
-- `PROJECT_RULES.md`
-- `docs/design/cockpit.md`
-- `docs/domains/cockpit.md`
-- `src/projectboard/cockpit.py`
-- `src/projectboard/control.py`
-- `tests/test_cockpit.py`
-- `tests/test_control.py`
-- `src/projectboard/modelconfig.py`
-- `src/projectboard/transcript.py`
-- `src/projectboard/transcript_pane.py`
-- `tests/test_modelconfig.py`
-- `tests/test_transcript.py`
-- `tests/test_transcript_pane.py`
+| human acceptance | 2026-11-30T15:48:34 — ok good |
+| note | ok good |
 
 ## Next
-ask the human to look, then aiw done COCKPIT-08 --said "<their own words>"
+nothing - take the next item from ROADMAP.md

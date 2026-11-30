@@ -27,14 +27,14 @@ api_change: false
 confidence: 0.65
 related_task: null
 attempt_count: 0
-verify_cycles: 2
+verify_cycles: 3
 tier: T1
 model: null
 escalation_history: []
 created: "2026-11-30T14:03:18"
-updated: "2026-11-30T14:12:17"
+updated: "2026-11-30T14:14:00"
 quota_cost: 0
-spec_hash: a0a7a45832becc32
+spec_hash: 5bec3d8c061b5051
 artifact: user_visible
 artifact_files:
   src/projectboard/models_dialog.py: infra
@@ -55,15 +55,24 @@ spec_hash_at_approval: a0a7a45832becc32
 approved_at: "2026-11-30T14:07:47"
 previous_status: in_review
 last_run:
-  path: .agentic/runs/COCKPIT-08-20261130-141212.log
+  path: .agentic/runs/COCKPIT-08-20261130-141230.log
   result: green
   full: true
   tiers:
     v0: PASS
     v1: PASS
     v2: PASS
-  at: "2026-11-30T14:12:17"
+  at: "2026-11-30T14:12:34"
 verifier_verdict:
+  verdict: fail
+  blockers: 1
+  major: 0
+  minor: 0
+  criteria_met: 10
+  criteria_total: 10
+  run: .agentic/runs/COCKPIT-08-20261130-141230.log
+  at: "2026-11-30T14:14:00"
+  note: "cycle 2 review: one blocker, a SPEC-wording conflict. The SPEC says the model combo shows Name (id) with the price in the price column; the brief asks the list to show prices, and the code shows the price in each combo entry as well as in the column. Decision needed: keep prices in the list (matches the brief) with the SPEC updated, or names only."
 ```
 
 ## 1. Project rules
@@ -203,7 +212,7 @@ shape, `control.py` is the one place to update. The board's runtime dependency l
 
 ## 3. Decisions that constrain this task
 
-2 of 16 entries (matched on domain/files, newest if no match)
+2 of 17 entries (matched on domain/files, newest if no match)
 
 ## 2026-11-30 — The board may write the project's OpenCode model config, and nothing else
 
@@ -266,9 +275,10 @@ re-open. This task uses the writer as it is in the tree.
   - Constructed with the project name, the project root, the `Control` (or `None`), and
     `synchronous` (for tests). The config is `modelconfig.config_path(root)`.
   - A grid with one row per role: the role name, a model combo, a variant combo and a price label.
-    The model combo lists the enabled catalog models (from `control.models`) as `Name (id)`; the variant
-    combo lists `(default)` and the model's variants. A price is `free` for a zero price, else
-    `$<input> in / $<output> out per 1M` (two decimals).
+    The model combo lists the enabled catalog models (from `control.models`) as
+    `Name (id) - price`; the separate price label repeats the price. A price is `free` for a zero
+    price, else `$<input> in / $<output> out per 1M` (two decimals). The price stays in the list
+    because the human asked to compare free and paid at a glance.
   - The current value of each role comes from the file (`modelconfig.agent_models`). A current model
     missing from the catalog stays in its combo, marked `(not in catalog)`.
   - **Save** is enabled only when a choice differs from the file, the catalog is loaded, and the config
@@ -367,10 +377,10 @@ Contract files (need `type: contract`): `src/core/ports.py`, `src/core/models.py
 ## 7. Last verification output (tail)
 
 ```
-(from COCKPIT-08-20261130-141212.log)
-# verify COCKPIT-08 @ 2026-11-30T14:12:12
+(from COCKPIT-08-20261130-141230.log)
+# verify COCKPIT-08 @ 2026-11-30T14:12:30
 # tiers: v0, v1, v2
-# changes: .agentic/quota.log, .opencode/opencode.jsonc, AGENTS.md, DECISIONS.md, PROJECT_RULES.md, README.md, docs/design/cockpit.md, docs/domains/cockpit.md, src/projectboard/app.py, src/projectboard/cockpit.py, src/projectboard/control.py, tests/test_app_smoke.py, tests/test_cockpit.py, tests/test_control.py, .agentic/runs/COCKPIT-04-20261130-125524.log, .agentic/runs/COCKPIT-04-20261130-130959.log, .agentic/runs/COCKPIT-04-20261130-131958.log, .agentic/runs/COCKPIT-06-20261130-132955.log, .agentic/runs/COCKPIT-07-20261130-133836.log, .agentic/runs/COCKPIT-07-20261130-134956.log, .agentic/runs/COCKPIT-08-20261130-141029.log, .agentic/runs/CONFIG-01-20261130-111238.log, .agentic/runs/CONFIG-02-20261130-135743.log, .agentic/runs/CONFIG-03-20261130-140458.log, .agentic/runs/CONFIG-03-20261130-140515.log, .agentic/runs/CONFIG-03-20261130-140645.log, .agentic/tasks/COCKPIT-04/CONTEXT.md, .agentic/tasks/COCKPIT-04/EVIDENCE.md, .agentic/tasks/COCKPIT-04/LOG.md, .agentic/tasks/COCKPIT-04/SPEC.md, .agentic/tasks/COCKPIT-04/TASK.yaml, .agentic/tasks/COCKPIT-04/transitions.jsonl, .agentic/tasks/COCKPIT-05/CONTEXT.md, .agentic/tasks/COCKPIT-05/EVIDENCE.md, .agentic/tasks/COCKPIT-05/LOG.md, .agentic/tasks/COCKPIT-05/SPEC.md, .agentic/tasks/COCKPIT-05/TASK.yaml, .agentic/tasks/COCKPIT-05/transitions.jsonl, .agentic/tasks/COCKPIT-06/CONTEXT.md, .agentic/tasks/COCKPIT-06/EVIDENCE.md, .agentic/tasks/COCKPIT-06/LOG.md, .agentic/tasks/COCKPIT-06/SPEC.md, .agentic/tasks/COCKPIT-06/TASK.yaml, .agentic/tasks/COCKPIT-06/transitions.jsonl, .agentic/tasks/COCKPIT-07/CONTEXT.md, .agentic/tasks/COCKPIT-07/EVIDENCE.md, .agentic/tasks/COCKPIT-07/LOG.md, .agentic/tasks/COCKPIT-07/SPEC.md, .agentic/tasks/COCKPIT-07/TASK.yaml, .agentic/tasks/COCKPIT-07/transitions.jsonl, .agentic/tasks/COCKPIT-08/CONTEXT.md, .agentic/tasks/COCKPIT-08/EVIDENCE.md, .agentic/tasks/COCKPIT-08/LOG.md, .agentic/tasks/COCKPIT-08/SPEC.md, .agentic/tasks/COCKPIT-08/TASK.yaml, .agentic/tasks/COCKPIT-08/transitions.jsonl, .agentic/tasks/CONFIG-01/CONTEXT.md, .agentic/tasks/CONFIG-01/EVIDENCE.md, .agentic/tasks/CONFIG-01/LOG.md, .agentic/tasks/CONFIG-01/SPEC.md, .agentic/tasks/CONFIG-01/TASK.yaml, .agentic/tasks/CONFIG-01/transitions.jsonl, .agentic/tasks/CONFIG-02/CONTEXT.md, .agentic/tasks/CONFIG-02/EVIDENCE.md, .agentic/tasks/CONFIG-02/LOG.md, .agentic/tasks/CONFIG-02/SPEC.md, .agentic/tasks/CONFIG-02/TASK.yaml, .agentic/tasks/CONFIG-02/transitions.jsonl, .agentic/tasks/CONFIG-03/CONTEXT.md, .agentic/tasks/CONFIG-03/EVIDENCE.md, .agentic/tasks/CONFIG-03/LOG.md, .agentic/tasks/CONFIG-03/SPEC.md, .agentic/tasks/CONFIG-03/TASK.yaml, .agentic/tasks/CONFIG-03/transitions.jsonl, src/projectboard/modelconfig.py, src/projectboard/models_dialog.py, src/projectboard/transcript.py, src/projectboard/transcript_pane.py, tests/test_modelconfig.py, tests/test_models_dialog.py, tests/test_transcript.py, tests/test_transcript_pane.py
+# changes: .agentic/quota.log, .opencode/opencode.jsonc, AGENTS.md, DECISIONS.md, PROJECT_RULES.md, README.md, docs/design/cockpit.md, docs/domains/cockpit.md, src/projectboard/app.py, src/projectboard/cockpit.py, src/projectboard/control.py, tests/test_app_smoke.py, tests/test_cockpit.py, tests/test_control.py, .agentic/runs/COCKPIT-04-20261130-125524.log, .agentic/runs/COCKPIT-04-20261130-130959.log, .agentic/runs/COCKPIT-04-20261130-131958.log, .agentic/runs/COCKPIT-06-20261130-132955.log, .agentic/runs/COCKPIT-07-20261130-133836.log, .agentic/runs/COCKPIT-07-20261130-134956.log, .agentic/runs/COCKPIT-08-20261130-141029.log, .agentic/runs/COCKPIT-08-20261130-141212.log, .agentic/runs/CONFIG-01-20261130-111238.log, .agentic/runs/CONFIG-02-20261130-135743.log, .agentic/runs/CONFIG-03-20261130-140458.log, .agentic/runs/CONFIG-03-20261130-140515.log, .agentic/runs/CONFIG-03-20261130-140645.log, .agentic/tasks/COCKPIT-04/CONTEXT.md, .agentic/tasks/COCKPIT-04/EVIDENCE.md, .agentic/tasks/COCKPIT-04/LOG.md, .agentic/tasks/COCKPIT-04/SPEC.md, .agentic/tasks/COCKPIT-04/TASK.yaml, .agentic/tasks/COCKPIT-04/transitions.jsonl, .agentic/tasks/COCKPIT-05/CONTEXT.md, .agentic/tasks/COCKPIT-05/EVIDENCE.md, .agentic/tasks/COCKPIT-05/LOG.md, .agentic/tasks/COCKPIT-05/SPEC.md, .agentic/tasks/COCKPIT-05/TASK.yaml, .agentic/tasks/COCKPIT-05/transitions.jsonl, .agentic/tasks/COCKPIT-06/CONTEXT.md, .agentic/tasks/COCKPIT-06/EVIDENCE.md, .agentic/tasks/COCKPIT-06/LOG.md, .agentic/tasks/COCKPIT-06/SPEC.md, .agentic/tasks/COCKPIT-06/TASK.yaml, .agentic/tasks/COCKPIT-06/transitions.jsonl, .agentic/tasks/COCKPIT-07/CONTEXT.md, .agentic/tasks/COCKPIT-07/EVIDENCE.md, .agentic/tasks/COCKPIT-07/LOG.md, .agentic/tasks/COCKPIT-07/SPEC.md, .agentic/tasks/COCKPIT-07/TASK.yaml, .agentic/tasks/COCKPIT-07/transitions.jsonl, .agentic/tasks/COCKPIT-08/CONTEXT.md, .agentic/tasks/COCKPIT-08/EVIDENCE.md, .agentic/tasks/COCKPIT-08/LOG.md, .agentic/tasks/COCKPIT-08/SPEC.md, .agentic/tasks/COCKPIT-08/TASK.yaml, .agentic/tasks/COCKPIT-08/transitions.jsonl, .agentic/tasks/CONFIG-01/CONTEXT.md, .agentic/tasks/CONFIG-01/EVIDENCE.md, .agentic/tasks/CONFIG-01/LOG.md, .agentic/tasks/CONFIG-01/SPEC.md, .agentic/tasks/CONFIG-01/TASK.yaml, .agentic/tasks/CONFIG-01/transitions.jsonl, .agentic/tasks/CONFIG-02/CONTEXT.md, .agentic/tasks/CONFIG-02/EVIDENCE.md, .agentic/tasks/CONFIG-02/LOG.md, .agentic/tasks/CONFIG-02/SPEC.md, .agentic/tasks/CONFIG-02/TASK.yaml, .agentic/tasks/CONFIG-02/transitions.jsonl, .agentic/tasks/CONFIG-03/CONTEXT.md, .agentic/tasks/CONFIG-03/EVIDENCE.md, .agentic/tasks/CONFIG-03/LOG.md, .agentic/tasks/CONFIG-03/SPEC.md, .agentic/tasks/CONFIG-03/TASK.yaml, .agentic/tasks/CONFIG-03/transitions.jsonl, src/projectboard/modelconfig.py, src/projectboard/models_dialog.py, src/projectboard/transcript.py, src/projectboard/transcript_pane.py, tests/test_modelconfig.py, tests/test_models_dialog.py, tests/test_transcript.py, tests/test_transcript_pane.py
 
 
 ===== v0 (format / lint) exit=0 =====
@@ -386,5 +396,5 @@ Success: no issues found in 10 source files
 $ python -m pytest -q
 ........................................................................ [ 50%]
 .......................................................................  [100%]
-143 passed in 2.67s
+143 passed in 2.66s
 ```
